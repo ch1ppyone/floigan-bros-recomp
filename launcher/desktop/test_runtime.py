@@ -11,7 +11,7 @@ class DesktopTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.data = Path(tmp.name)
-        paths = patch.multiple(rt, DATA=self.data, SAVES=self.data / "Saves")
+        paths = patch.multiple(rt, RES=self.data / "resources", DATA=self.data, SAVES=self.data / "Saves")
         paths.start()
         self.addCleanup(paths.stop)
         rt.SAVES.mkdir()
@@ -67,6 +67,19 @@ class DesktopTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rt.command(self.cfg, self.disc)
         self.assertFalse(rt.card(self.cfg).exists())
+
+    def test_downloaded_pack_and_user_override(self):
+        self.cfg["textures"] = "anime"
+        for name in (rt.hd.FOLDER, "anime"):
+            path = rt.DATA / "HD" / name
+            path.mkdir(parents=True)
+            (path / "test.png").touch()
+            args, _ = rt.command(self.cfg, self.disc)
+            self.assertIn("texture_pack=" + str(path), args)
+            self.assertIn("hd_hud=true", args)
+            self.assertIn("mods=", args)
+        self.cfg["textures"] = "off"
+        self.assertIn("texture_pack=off", rt.command(self.cfg, self.disc)[0])
 
     def test_binding_slots(self):
         self.cfg["keyboard.recenter.2"] = "key:C"

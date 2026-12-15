@@ -8,6 +8,7 @@ import traceback
 from pathlib import Path
 
 import runtime as rt
+import hd
 
 if rt.WIN:
     qt = rt.HERE / "PyQt6/Qt6"
@@ -237,6 +238,18 @@ class Job(QThread):
             self.result.emit("", str(exc))
 
 
+class Download(QThread):
+    progress = pyqtSignal(int)
+    error = ""
+    installed = False
+
+    def run(self):
+        try:
+            self.installed = hd.install(rt.DATA / "HD", self.progress.emit, self.isInterruptionRequested)
+        except Exception as exc:
+            self.error = str(exc)
+
+
 class Window(QWidget):
     def __init__(self):
         super().__init__()
@@ -258,7 +271,7 @@ class Window(QWidget):
                         self.cfg[k] = v
             except (OSError, ValueError, AttributeError):
                 pass
-        self.job = self.disc = None
+        self.job = self.disc = self.download = None
         self.log = rt.DATA / "game.log"
         outer = layout(self, margin=32)
         outer.setContentsMargins(32, 10, 32, 23)
@@ -482,6 +495,8 @@ class Window(QWidget):
 
     def page_extras(self):
         self.heading("GAMEPLAY")
+        self.get_hd = button("Download HD · 223 MB", self.download_hd)
+        self.get_hd.setVisible(not rt.has_hd())
         self.panel(39)
         self.row(
             "HD textures · 4×",
@@ -489,12 +504,18 @@ class Window(QWidget):
                 "textures",
                 {
                     "off": "Original",
-                    "anime": "Anime 6B",
-                    "video": "AnimeVideo v3",
-                    "plus": "Real-ESRGAN x4+",
+                    "anime": "HD 4×",
+                    **{k: title for k, title in (("video", "Custom 1"), ("plus", "Custom 2"))
+                       if any((rt.DATA / "HD" / k).glob("*.png"))},
                 },
             ),
         )
+        self.widgets["textures"].model().item(1).setEnabled(rt.has_hd())
+        if self.widgets["textures"].currentData() != self.cfg["textures"] or (
+            not rt.has_hd() and self.cfg["textures"] == "anime"
+        ):
+            self.widgets["textures"].setCurrentIndex(0)
+            self.cfg["textures"] = "off"
         self.row("Global smoothing", self.toggle("global_smoothing"))
         self.row("Recompiled logo", self.toggle("recompiled_logo"))
         self.row("Free camera", self.toggle("orbit_camera"))
@@ -511,8 +532,38 @@ class Window(QWidget):
         self.row("Orbit and tilt", button("Remap in Controls", lambda: self.tab(4)))
         self.row(
             "Texture packs",
+            self.get_hd,
             button("Open HD folder", lambda: self.open_folder(rt.DATA / "HD")),
         )
+
+    def download_hd(self):
+        if self.download:
+            self.download.requestInterruption()
+            self.get_hd.setEnabled(False)
+            return
+        self.download = Download(self)
+        self.launch.setEnabled(False)
+        self.get_hd.setText("Cancel · 0%")
+        self.download.progress.connect(self.download_progress)
+        self.download.finished.connect(self.download_done)
+        self.download.start()
+
+    def download_progress(self, value):
+        self.get_hd.setText(f"Cancel · {value}%")
+
+    def download_done(self):
+        job, self.download = self.download, None
+        job.deleteLater()
+        self.launch.setEnabled(not self.job)
+        self.get_hd.setEnabled(True)
+        self.get_hd.setText("Download HD · 223 MB")
+        if job.installed:
+            self.get_hd.hide()
+            combo = self.widgets["textures"]
+            combo.model().item(1).setEnabled(True)
+            combo.setCurrentIndex(1)
+        elif job.error:
+            self.error(job.error)
 
     def open_folder(self, folder):
         folder.mkdir(parents=True, exist_ok=True)
@@ -770,7 +821,7 @@ class Window(QWidget):
                 self.status.setStyleSheet("color:#ffb08c")
                 self.status.setText("Disc check failed")
         self.launch.setText("▶  Launch Game" if self.disc else "Choose Disc")
-        self.launch.setEnabled(True)
+        self.launch.setEnabled(not self.download)
         for n in range(5):
             self.stack.widget(n).setEnabled(True)
         if error:
@@ -778,7 +829,11 @@ class Window(QWidget):
             self.error(error)
 
     def closeEvent(self, event):
-        if self.job:
+        if self.download:
+            self.download.requestInterruption()
+            self.download.finished.connect(self.close)
+            event.ignore()
+        elif self.job:
             event.ignore()
             self.showMinimized()
 

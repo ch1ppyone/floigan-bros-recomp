@@ -14,7 +14,7 @@ os.chdir(root)
 work = root / "workspace"
 game = work / "win/game"
 vendor = work / "vendor"
-out = work / "Floigan Bros Windows x64"
+out = Path(os.environ.get("FLOIGAN_WIN_OUT", work)) / "Floigan Bros Windows x64"
 app = out / "app"
 cc = "x86_64-w64-mingw32-gcc"
 
@@ -45,7 +45,7 @@ def build():
                     archive.extract(name, app)
     for name in ["floigan-bros-recomp.exe", "SDL3.dll"]:
         shutil.copy(game / name, app)
-    for name in ["launcher.py", "runtime.py"]:
+    for name in ["launcher.py", "runtime.py", "hd.py"]:
         shutil.copy(root / "launcher/desktop" / name, app)
     shutil.copy("base/game/floiganbros.toml", app)
     shutil.copy("docs/images/logo.png", app)
@@ -100,10 +100,10 @@ def build():
         shutil.copy(root / "tools/dreamcomp" / f, dest)
     shutil.copy("/opt/homebrew/opt/sdl3/LICENSE.txt", out / "licenses/SDL3.txt")
     (out / "Read me.txt").write_text(
-        "Floigan Bros. Episode 1 Recompiled | Windows x64 test build\n\nExtract all files. Open Floigan Bros.exe, browse to your US disc image and wait for verification. A Vulkan graphics driver is required. Saves and logs are stored under %LOCALAPPDATA%\\Floigan Bros.\n",
+        "Floigan Bros. Episode 1 Recompiled | Windows x64\n\nExtract all files. Open Floigan Bros.exe, browse to your US disc image and wait for verification. A Vulkan graphics driver is required. Saves and logs are stored under %LOCALAPPDATA%\\Floigan Bros.\n",
         encoding="utf-8",
     )
-    shutil.make_archive(str(out), "zip", work, out.name)
+    shutil.make_archive(str(out), "zip", out.parent, out.name)
 
 
 if __name__ == "__main__":

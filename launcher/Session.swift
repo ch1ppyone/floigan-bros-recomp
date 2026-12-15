@@ -26,13 +26,15 @@ final class Session: ObservableObject {
   static let hd = Bundle.main.bundleURL.deletingLastPathComponent()
     .appendingPathComponent("workspace/hd", isDirectory: true)
   static let textureChoices = [
-    ("off", "Original"), ("video", "AnimeVideo v3"),
-    ("anime", "Anime 6B"), ("plus", "Real-ESRGAN x4+"),
+    ("off", "Original"), ("video", "Custom 1"),
+    ("anime", "HD 4×"), ("plus", "Custom 2"),
   ]
   static func textureFolder(_ model: String) -> URL? {
     guard model != "off", textureChoices.contains(where: { $0.0 == model }) else { return nil }
     var roots = [working.appendingPathComponent("HD", isDirectory: true)]
     if model == "anime" {
+      let installed = working.appendingPathComponent("HD/4x-v1", isDirectory: true)
+      if files.fileExists(atPath: installed.path) { return installed }
       roots.append(hd.appendingPathComponent("full", isDirectory: true))
     }
     roots.append(hd)

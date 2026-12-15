@@ -1,5 +1,6 @@
 """Desktop launcher state, disc preparation and runtime arguments."""
 
+import hd
 import hashlib
 import os
 import shutil
@@ -195,6 +196,17 @@ def bindings(cfg):
     return ("\n".join(lines) + "\n").encode()
 
 
+def hd_path():
+    custom = DATA / "HD" / "anime"
+    if any(custom.glob("*.png")):
+        return custom
+    return DATA / "HD" / hd.FOLDER
+
+
+def has_hd():
+    return any(hd_path().glob("*.png"))
+
+
 def command(cfg, disc, verify=False):
     env = os.environ.copy()
     env.update(
@@ -230,7 +242,7 @@ def command(cfg, disc, verify=False):
             str(DATA / "verify.bin"),
         ], env
     model = cfg["textures"]
-    folder = DATA / "HD" / model
+    folder = hd_path() if model == "anime" else DATA / "HD" / model
     if model != "off" and not any(folder.glob("*.png")):
         raise ValueError("Install textures in " + str(folder) + " or choose Original.")
     scale = cfg["scale"]

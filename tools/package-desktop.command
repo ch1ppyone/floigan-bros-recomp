@@ -3,7 +3,7 @@ set -eu
 cd "${0:A:h}/.."
 src="${1:-$PWD/Floigan Bros.app}/Contents"
 test -x "$src/Resources/runtime/floigan-bros-recomp" || { echo "Build the native macOS app first."; exit 1; }
-out="$PWD/workspace/desktop-mac"
+out="${FLOIGAN_MAC_OUT:-$PWD/workspace/desktop-mac}"
 mkdir -p "$out"
 python3 -m PyInstaller --windowed --onedir --hidden-import pkgutil --name "Floigan Bros" --icon "$src/Resources/Launcher.icns" \
   --osx-bundle-identifier com.ch1ppyone.floigan.desktop --distpath "$out" --workpath "$out/build" \

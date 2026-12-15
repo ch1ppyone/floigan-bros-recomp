@@ -108,7 +108,7 @@ keep them inside the original frame. The main menu stays centered. You can also 
 anisotropic filtering and frame interpolation.
 
 **Extras** lets you skip the intro logos, switch back to the original title logo, enable model smoothing
-and select an external HD texture pack.
+and download the optional HD Textures 4× pack.
 
 ## How it works
 
@@ -139,6 +139,8 @@ open "Floigan Bros.app"
 The verified US release is MK-51114 V1.001. Its `1ST_READ.BIN` has SHA-1 `528d6bd09041fd3918a75c8bb1ebc91b23ffe1cf`. Setup stores the boot executable under `base/game/extracted/` and the local disc path under `base/.dreamcomp/`. Both directories are ignored by Git.
 
 ### Shared desktop launcher
+
+The desktop launcher downloads `Floigan-HD-4x.zip` from the `hd-4x-v1` GitHub release on request. It checks the archive size and SHA-256 before installing. The source checkout and application packages contain no HD pack.
 
 Both desktop packages use [the same Qt source](launcher/desktop/launcher.py). The macOS packaging step reuses the native resources from **Floigan Bros.app** built above.
 
@@ -187,7 +189,7 @@ codesign --verify --deep --strict "Floigan Bros.app"
 
 **Can I use a Dreamcast save?** Yes. Select a formatted 128 KiB `.sav`, `.bin` or `.vmu` file under **Saves**.
 
-**Are HD textures required?** No. The game uses the original disc textures by default. Choose **Extras → Open HD folder** in the shared launcher to locate external packs.
+**Are HD textures required?** No. The game uses the original disc textures by default. Choose **Extras → Download HD** in the shared desktop launcher to install and enable HD Textures 4× once. It works offline after installation. Select **Original** to switch back. The disc image stays unchanged.
 
 **Are other languages included?** This build uses English text and voices. Translation and dubbing packs are separate.
 
