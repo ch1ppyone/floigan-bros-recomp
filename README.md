@@ -34,12 +34,41 @@ The game has been played through to the end on macOS. The Windows build has pass
 
 <table>
   <tr>
+    <th align="center">Android Beta · Touch controls</th>
+    <th align="center">Android Beta · Gamepad</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/images/android-touch.png"><img src="docs/images/android-touch.png" width="420" alt="4:3 view with a D-pad on the left and action buttons on the right"></a></td>
+    <td align="center"><a href="docs/images/android-wide.png"><img src="docs/images/android-wide.png" width="420" alt="Widescreen view of the three mice with touch controls hidden"></a></td>
+  </tr>
+  <tr>
+    <th align="center">Android Beta · Launcher</th>
+    <th align="center">Linux Experimental · 16:10</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/images/android-launcher.png"><img src="docs/images/android-launcher.png" width="420" alt="Three save slots and HD textures enabled in the Android launcher"></a></td>
+    <td align="center"><a href="docs/images/linux-yard.png"><img src="docs/images/linux-yard.png" width="420" alt="Moigle talking to the mice in the junkyard at 1280 × 800"></a></td>
+  </tr>
+</table>
+
+Android screenshots are from the Android 16 emulator during beta testing. Linux screenshots are from Debian 13 with software Vulkan. Select any screenshot for the full-size image.
+
+<table>
+  <tr>
     <th align="center">macOS launcher</th>
     <th align="center">Windows launcher · Wine</th>
   </tr>
   <tr>
     <td align="center"><a href="docs/images/launcher.png"><img src="docs/images/launcher.png" width="320" alt="Game tab with a verified US disc and display settings"></a></td>
     <td align="center"><a href="docs/images/launcher-windows.png"><img src="docs/images/launcher-windows.png" width="320" alt="Windows launcher with a verified US disc"></a></td>
+  </tr>
+  <tr>
+    <th align="center">Linux Experimental · Game</th>
+    <th align="center">Linux Experimental · Graphics</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/images/linux-launcher.png"><img src="docs/images/linux-launcher.png" width="320" alt="Verified US disc and 1280 × 800 display settings on Linux"></a></td>
+    <td align="center"><a href="docs/images/linux-graphics.png"><img src="docs/images/linux-graphics.png" width="320" alt="Enhanced preset with shadows and SSAO on High, animated grass and enhanced water"></a></td>
   </tr>
 </table>
 
