@@ -1,23 +1,23 @@
 <div align="center">
   <h1>Floigan Bros. Episode 1 — Recompiled</h1>
   <p><img src="docs/images/logo.png" alt="Floigan Bros. Episode 1 Recompiled" width="520"></p>
-  <p><strong>Floigan Bros. Episode 1 recompiled for macOS Apple Silicon and Windows x64.</strong></p>
+  <p><strong>Floigan Bros. Episode 1 recompiled for macOS Apple Silicon, Windows x64, Android ARM64 (beta) and Linux x86-64 (experimental).</strong></p>
   <p>
     <a href="#supported-platforms"><img src="https://img.shields.io/badge/status-experimental-a61930?style=flat-square" alt="Experimental"></a>
-    <a href="#supported-platforms"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-252529?style=flat-square" alt="macOS and Windows"></a>
+    <a href="#supported-platforms"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Android%20%7C%20Linux-252529?style=flat-square" alt="macOS, Windows, Android and Linux"></a>
     <a href="#what-you-need"><img src="https://img.shields.io/badge/game_data-not_included-252529?style=flat-square" alt="Game data required"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/build-from_source-252529?style=flat-square" alt="Build from source"></a>
   </p>
 </div>
 
-[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
+[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Android](#android-beta) · [Linux](#linux-experimental) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
 
-**Floigan Bros. Recompiled** brings Hoigle and Moigle’s junkyard to macOS and Windows.
+**Floigan Bros. Recompiled** brings Hoigle and Moigle’s junkyard to macOS, Windows, Android and Linux.
 Play the Dreamcast game with a wider view, a right-stick camera and remappable controls.
 The port uses [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) to compile the original SH-4 code ahead of time.
 
 > **Bring your own game.** You need the US edition of *Floigan Bros. Episode 1*.
-> The launcher accepts GDI, CHD, CUE and CDI images. For the [source build](#building-from-source), use a GDI with its tracks.
+> The desktop launcher accepts GDI, CHD, CUE and CDI images. For the [source build](#building-from-source), use a GDI with its tracks.
 
 ## Supported platforms
 
@@ -25,8 +25,10 @@ The port uses [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) to
 | --- | --- | --- | --- | --- |
 | **macOS** Apple Silicon | ✅ Playable | PyQt6 or SwiftUI | Vulkan · MoltenVK | Keyboard · Gamepad |
 | **Windows** x64 | 🧪 Tested under Wine | PyQt6 | Vulkan | Keyboard · Gamepad |
+| **Android** ARM64 | Beta | Native Android | Vulkan | Touch · Gamepad |
+| **Linux** x86-64 | 🧪 Experimental | PyQt6 | Vulkan | Keyboard · Gamepad |
 
-The game has been played through to the end on macOS. The Windows build has passed startup, rendering and audio checks under Wine on Apple Silicon. Testing on a Windows PC is still pending. Both desktop builds share the same seven launcher tabs.
+The game has been played through to the end on macOS. The Windows build has passed startup, rendering and audio checks under Wine on Apple Silicon. Testing on a Windows PC is still pending. The desktop builds share the same seven launcher tabs.
 
 ## Screenshots
 
@@ -58,9 +60,11 @@ The game has been played through to the end on macOS. The Windows build has pass
 | --- | --- |
 | Game | US Dreamcast release, `MK-51114 V1.001` |
 | Build input | A GDI descriptor and all its track files in the same folder |
-| Launcher input | GDI, CHD, CUE with its tracks, or CDI |
+| Desktop launcher input | GDI, CHD, CUE with its tracks, or CDI |
 | macOS | Apple Silicon |
 | Windows | x64 PC with a Vulkan-capable graphics driver |
+| Android | Android 8.0+, ARM64, Vulkan, CHD or GDI/CUE with all tracks |
+| Linux | x86-64, SDL3, Vulkan and X11 or XWayland |
 
 ## macOS
 
@@ -70,9 +74,21 @@ Open the [Apple Silicon DMG](https://github.com/ch1ppyone/floigan-bros-recomp/re
 
 Extract the entire [Windows x64 ZIP](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Windows-x64.zip). Keep the **app** folder next to **Floigan Bros.exe**. The archive includes Python, Qt, SDL3 and CDIrip. Install the graphics driver for your GPU to provide Vulkan.
 
-## First launch
+## Android Beta
 
-1. Open **Floigan Bros.app** on macOS or **Floigan Bros.exe** on Windows.
+Install the [ARM64 APK](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Android-arm64-Beta.apk). Select a US CHD or select the GDI or CUE together with all its tracks. Android does not support CDI. Choose one of three local save slots.
+
+Touch controls sit beside the 4:3 picture. Drag on the right to move the camera. Connecting a recognized gamepad hides the touch controls and expands the picture. Disconnecting it restores the touch layout.
+
+This is the debug-signed 1.1.0-test5 build distributed with v1.2.0. It reached the junkyard in an Android 16 emulator. Physical devices remain untested. The source tree here covers the desktop builds.
+
+## Linux Experimental
+
+Extract the [Linux x86-64 archive](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Linux-x86_64-Experimental.tar.gz) and run `./FloiganBros`. Choose **Video → Deck** for fullscreen 1280 × 800. For controller navigation and system requirements see the [Linux guide](docs/linux.md). The Linux build reached the first junkyard scene at 1280 × 800 under Debian 13 x86-64 in Docker with Xvfb and software Vulkan (Lavapipe). Launcher navigation was tested with a virtual SDL3 gamepad. Steam Deck hardware, real audio output and suspend/resume remain untested.
+
+## First launch on desktop
+
+1. Open **Floigan Bros.app** on macOS, **Floigan Bros.exe** on Windows or **FloiganBros** on Linux.
 2. In **Game**, click **Browse** and choose your disc image. Wait for the **Verified** label.
 3. In **Saves**, choose **New…** to start a fresh file or **Choose…** to open an existing save.
 4. Click **Launch Game**. Press Start at the title screen.
@@ -84,7 +100,7 @@ The launcher remembers your disc and save selection. Keep the image and its trac
 
 ### Saves and monthly content
 
-The launcher stores local data in `~/Library/Application Support/Floigan Bros/` on macOS and `%LOCALAPPDATA%\Floigan Bros` on Windows.
+The launcher stores local data in `~/Library/Application Support/Floigan Bros/` on macOS, `%LOCALAPPDATA%\Floigan Bros` on Windows and `$XDG_DATA_HOME/Floigan Bros` on Linux (usually `~/.local/share/Floigan Bros`).
 It opens an existing save in place. Use **Back up now** before playing with an older save.
 
 - **Choose a save file at startup** lets you switch files at the title screen. Press **Z** or **A** to confirm with the default bindings.
@@ -122,7 +138,7 @@ Lighting uses screen-space ambient occlusion and soft projected shadows for Hoig
 
 1. **Verify** — dreamcomp checks the executable from your disc against the supported US revision.
 2. **Recompile** — the translator converts Dreamcast SH-4 instructions into C++ during the build.
-3. **Package** — the desktop scripts bundle the native game and SDL3 with the launcher. macOS also includes MoltenVK.
+3. **Package** — the desktop scripts bundle the native game and launcher. Linux uses system SDL3. Windows and macOS include SDL3, and macOS also includes MoltenVK.
 4. **Play** — the runtime reads game data from your local image. CDIrip prepares CDI tracks once and caches them for later launches.
 
 ## Building from source
@@ -150,7 +166,7 @@ The verified US release is MK-51114 V1.001. Its `1ST_READ.BIN` has SHA-1 `528d6b
 
 The desktop launcher downloads `Floigan-HD-4x.zip` from the `hd-4x-v1` GitHub release on request. It checks the archive size and SHA-256 before installing. The source checkout and application packages contain no HD pack.
 
-Both desktop packages use [the same Qt source](launcher/desktop/launcher.py). The macOS packaging step reuses the native resources from **Floigan Bros.app** built above.
+All desktop packages use [the same Qt source](launcher/desktop/launcher.py). The macOS packaging step reuses the native resources from **Floigan Bros.app** built above.
 
 ```sh
 python3.13 -m venv workspace/desktop-env
@@ -170,6 +186,18 @@ brew install mingw-w64
 ```
 
 The test archive is `workspace/Floigan Bros Windows x64.zip`. Move the previous output folder before repackaging. Keep all generated binaries and local disc files out of Git.
+
+### Linux x86-64
+
+On Debian 13, install the build tools below. Prepare the US disc using the GDI setup command above, then run the packaging script from the repository root. Choose a separate writable build directory if needed.
+
+```sh
+sudo apt install cmake ninja-build g++ pkg-config libsdl3-dev libvulkan-dev glslc zlib1g-dev ca-certificates python3 python3-pyqt6 python3-pyqt6.qtsvg pyinstaller libpython3.13 librsvg2-bin file
+bash tools/package-linux.sh workspace/linux
+QT_QPA_PLATFORM=offscreen python3 -m unittest discover -s launcher/desktop
+```
+
+The archive and SHA-256 checksum are written to the build directory.
 
 ### Verify the build
 
@@ -193,7 +221,7 @@ codesign --verify --deep --strict "Floigan Bros.app"
 
 ## FAQ
 
-**Do I need Wine or Rosetta?** Both builds run natively on their target architecture. Wine was used for Windows testing on a Mac.
+**Do I need Wine or Rosetta?** Each build runs natively on its target architecture. Wine was used for Windows testing on a Mac.
 
 **Can I use a Dreamcast save?** Yes. Select a formatted 128 KiB `.sav`, `.bin` or `.vmu` file under **Saves**.
 

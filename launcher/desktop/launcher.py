@@ -510,6 +510,8 @@ class Window(QWidget):
                 w.setChecked(value)
 
     def preset(self, name):
+        if name == "Deck" and sys.platform.startswith("linux"):
+            self.widgets["fullscreen"].setChecked(True)
         for k, v in zip(("scale", "aspect", "aa", "af"), PRESETS[name]):
             w = self.widgets[k]
             w.setCurrentIndex(w.findData(v))
@@ -962,6 +964,9 @@ def main():
         return 1
     window = Window()
     window.show()
+    if sys.platform.startswith("linux") and "--no-pad" not in sys.argv:
+        import pad_navigation
+        pad_navigation.install(window)
     if preview := os.getenv("FLOIGAN_PREVIEW"):
 
         def capture():

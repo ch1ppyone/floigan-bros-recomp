@@ -25,6 +25,8 @@ support = (
 )
 DATA = Path(os.environ.get("FLOIGAN_DATA", support / "Floigan Bros")).resolve()
 resources = HERE
+if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
+    resources = Path(sys.executable).parent / "game"
 if MAC:
     resources = (
         Path(sys.executable).parent.parent / "Resources"
@@ -160,7 +162,7 @@ def prepare(source):
 
     if folder.exists():
         return sheet(folder)
-    folder.parent.mkdir(exist_ok=True)
+    folder.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=folder.parent) as tmp:
         stage = Path(tmp)
         local = stage / "source.cdi"
@@ -172,6 +174,7 @@ def prepare(source):
             [BIN / ("cdirip" + SUFFIX), "source.cdi", ".", "-bin", "-full"],
             check=True,
             cwd=stage,
+            env=child_environment(),
             stdin=subprocess.DEVNULL,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -218,8 +221,18 @@ def has_hd():
     return any(hd_path().glob("*.png"))
 
 
-def command(cfg, disc, verify=False):
+def child_environment():
     env = os.environ.copy()
+    # PyInstaller adds its private Qt libraries to the process search path.
+    if sys.platform.startswith("linux") and getattr(sys, "frozen", False):
+        env.pop("LD_LIBRARY_PATH", None)
+        if "LD_LIBRARY_PATH_ORIG" in env:
+            env["LD_LIBRARY_PATH"] = env.pop("LD_LIBRARY_PATH_ORIG")
+    return env
+
+
+def command(cfg, disc, verify=False):
+    env = child_environment()
     env.update(
         DREAM_SINGLE_THREAD="1",
         DREAM_AUDIO_BACKPRESSURE="1",
