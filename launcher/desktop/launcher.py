@@ -262,14 +262,18 @@ class Job(QThread):
             self.result.emit("", str(exc))
 
 
-class Download(QThread):
+class TextureInstall(QThread):
     progress = pyqtSignal(int)
     error = ""
     installed = False
 
+    def __init__(self, parent, source):
+        super().__init__(parent)
+        self.source = source
+
     def run(self):
         try:
-            self.installed = hd.install(rt.DATA / "HD", self.progress.emit, self.isInterruptionRequested)
+            self.installed = hd.install(rt.DATA / "HD", self.progress.emit, self.isInterruptionRequested, self.source)
         except Exception as exc:
             self.error = str(exc)
 
@@ -568,6 +572,9 @@ class Window(QWidget):
         self.row("Enhanced water", self.toggle("enhanced_water"))
         self.body.addSpacing(10)
         self.get_hd = button("Download HD · 223 MB", self.download_hd)
+        self.import_hd = button("Import ZIP", self.pick_hd)
+        self.import_hd.setToolTip("Install Floigan-HD-4x.zip from this device")
+        self.import_hd.setVisible(not rt.has_hd())
         self.get_hd.setVisible(not rt.has_hd())
         self.panel(36)
         self.row(
@@ -588,7 +595,7 @@ class Window(QWidget):
         ):
             self.widgets["textures"].setCurrentIndex(0)
             self.cfg["textures"] = "off"
-        self.row("", self.get_hd, button("Open HD folder", lambda: self.open_folder(rt.DATA / "HD")))
+        self.row("", self.get_hd, self.import_hd, button("Open HD folder", lambda: self.open_folder(rt.DATA / "HD")))
         self.body.addSpacing(10)
         self.graphics_key = label("", "hint")
         self.body.addWidget(self.graphics_key)
@@ -649,12 +656,20 @@ class Window(QWidget):
         self.panel()
         self.row("Orbit and tilt", button("Remap in Controls", lambda: self.tab(TAB_NAMES.index("Controls"))))
 
-    def download_hd(self):
+    def pick_hd(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Import Floigan-HD-4x.zip", "", "HD texture pack (*.zip *.ZIP)"
+        )
+        if path:
+            self.download_hd(path)
+
+    def download_hd(self, source=None):
         if self.download:
             self.download.requestInterruption()
             self.get_hd.setEnabled(False)
             return
-        self.download = Download(self)
+        self.download = TextureInstall(self, source)
+        self.import_hd.setEnabled(False)
         self.launch.setEnabled(False)
         self.get_hd.setText("Cancel · 0%")
         self.download.progress.connect(self.download_progress)
@@ -669,9 +684,11 @@ class Window(QWidget):
         job.deleteLater()
         self.launch.setEnabled(not self.job)
         self.get_hd.setEnabled(True)
+        self.import_hd.setEnabled(True)
         self.get_hd.setText("Download HD · 223 MB")
         if job.installed:
             self.get_hd.hide()
+            self.import_hd.hide()
             combo = self.widgets["textures"]
             combo.model().item(1).setEnabled(True)
             self.cfg["textures"] = "anime"

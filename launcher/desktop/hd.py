@@ -2,7 +2,6 @@
 import hashlib
 import shutil
 import tempfile
-import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -13,7 +12,17 @@ SHA256 = "81ecf9961f2e6ea29ad115541d25fd9f1ab2352b54960d3a37336c2472121e54"
 FOLDER = "4x-v1"
 
 
-def install(root, progress, cancelled):
+def _open_source(source):
+    if source is not None:
+        return Path(source).open("rb")
+    response = urllib.request.urlopen(URL, timeout=30)
+    if not response.geturl().startswith("https://"):
+        response.close()
+        raise ValueError("Insecure download redirect.")
+    return response
+
+
+def install(root, progress, cancelled, source=None):
     target = root / FOLDER
     root.mkdir(exist_ok=True, parents=True)
     if target.exists():
@@ -21,24 +30,17 @@ def install(root, progress, cancelled):
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         path = Path(tmp) / "pack.zip"
         digest = hashlib.sha256()
-        try:
-            with urllib.request.urlopen(URL, timeout=30) as response, path.open("wb") as out:
-                if not response.geturl().startswith("https://"):
-                    raise ValueError("Insecure download redirect.")
-                while chunk := response.read(512 * 1024):
-                    if cancelled():
-                        return False
-                    if out.tell() + len(chunk) > SIZE:
-                        raise ValueError("Unexpected HD archive size.")
-                    digest.update(chunk)
-                    out.write(chunk)
-                    progress(out.tell() * 90 // SIZE)
-        except urllib.error.HTTPError as error:
-            if error.code == 404:
-                raise ValueError("HD Textures 4× is not available on GitHub yet. Try again later.") from error
-            raise
+        with _open_source(source) as stream, path.open("wb") as out:
+            while chunk := stream.read(512 * 1024):
+                if cancelled():
+                    return False
+                if out.tell() + len(chunk) > SIZE:
+                    raise ValueError("Unexpected size. Select the official Floigan-HD-4x.zip.")
+                digest.update(chunk)
+                out.write(chunk)
+                progress(out.tell() * 90 // SIZE)
         if path.stat().st_size != SIZE or digest.hexdigest() != SHA256:
-            raise ValueError("HD download failed verification. Please try again.")
+            raise ValueError("Verification failed. Use the original Floigan-HD-4x.zip from GitHub.")
         stage = Path(tmp) / "textures"
         stage.mkdir()
         with zipfile.ZipFile(path) as archive:
@@ -51,5 +53,7 @@ def install(root, progress, cancelled):
                 with archive.open(member) as src, (stage / name).open("xb") as dst:
                     shutil.copyfileobj(src, dst)
                 progress(90 + i * 10 // len(archive.filelist))
+        if cancelled():
+            return False
         stage.rename(target)
     return True

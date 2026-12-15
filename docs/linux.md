@@ -15,7 +15,7 @@ Use LB/RB to change tabs, D-pad or left stick to move focus, A to select, B to r
 
 ## Local files
 
-The launcher stores settings, saves, backups and logs in `$XDG_DATA_HOME/Floigan Bros` (normally `~/.local/share/Floigan Bros`). For optional HD textures use **Graphics → Download HD**. The download needs internet access and a valid system certificate store.
+The launcher stores settings, saves, backups and logs in `$XDG_DATA_HOME/Floigan Bros` (normally `~/.local/share/Floigan Bros`). For optional HD textures use **Graphics → Download HD**. The download needs internet access and a valid system certificate store. If you have already downloaded the official Floigan-HD-4x.zip, choose **Graphics → Import ZIP** for an offline installation. Select the original ZIP without extracting it.
 
 ## Testing status
 

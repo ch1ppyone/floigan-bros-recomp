@@ -45,7 +45,7 @@ Select a launcher or gameplay screenshot to view it at full size.
     <td width="25%" align="center" valign="middle"><a href="docs/images/launcher.png"><img src="docs/images/launcher.png" width="210" alt="Game tab with a verified US disc and display settings"></a></td>
     <td width="25%" align="center" valign="middle"><a href="docs/images/launcher-windows.png"><img src="docs/images/launcher-windows.png" width="210" alt="Windows launcher with a verified US disc"></a></td>
     <td width="25%" align="center" valign="middle"><a href="docs/images/linux-launcher.png"><img src="docs/images/linux-launcher.png" width="210" alt="Verified US disc and 1280 × 800 display settings on Linux"></a></td>
-    <td width="25%" align="center" valign="middle"><a href="docs/images/android-launcher.png"><img src="docs/images/android-launcher.png" width="210" alt="Three save slots and HD textures enabled in the Android launcher"></a></td>
+    <td width="25%" align="center" valign="middle"><a href="docs/images/android-launcher.png"><img src="docs/images/android-launcher.png" width="210" alt="Three save slots, Download HD and Import ZIP in the Android launcher"></a></td>
   </tr>
   <tr>
     <th colspan="2" align="center">Android · Touch controls</th>
@@ -92,7 +92,9 @@ Both columns show the same scenes captured at 1920 × 1080 with 4× MSAA and 16�
   </tr>
 </table>
 
-The [HD texture pack](https://github.com/ch1ppyone/floigan-bros-recomp/releases/download/hd-4x-v1/Floigan-HD-4x.zip) is optional. You can also download it from the launcher and switch back to **Original** at any time.
+The [HD texture pack](https://github.com/ch1ppyone/floigan-bros-recomp/releases/download/hd-4x-v1/Floigan-HD-4x.zip) is optional. Choose **Graphics → Download HD** on desktop or **Download HD 4×** on Android.
+
+**Already downloaded the pack?** Select **Graphics → Import ZIP** on Windows, macOS or Linux, or **Import ZIP** on the Android launcher. Choose the original `Floigan-HD-4x.zip` without extracting it. The launcher checks its SHA-256 offline, installs the textures and enables HD 4×. Once installed, the import and download buttons disappear. Switch back to **Original** on desktop or tap **HD Textures 4×** on Android to turn the pack off.
 
 ## What you need
 

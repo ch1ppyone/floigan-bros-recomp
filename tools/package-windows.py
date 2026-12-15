@@ -100,7 +100,7 @@ def build():
         shutil.copy(root / "tools/dreamcomp" / f, dest)
     shutil.copy("/opt/homebrew/opt/sdl3/LICENSE.txt", out / "licenses/SDL3.txt")
     (out / "Read me.txt").write_text(
-        "Floigan Bros. Episode 1 Recompiled v1.1 | Windows x64\n\nExtract all files. Open Floigan Bros.exe, browse to your US disc image and wait for verification. A Vulkan graphics driver is required. Saves and logs are stored under %LOCALAPPDATA%\\Floigan Bros.\n",
+        "Floigan Bros. Episode 1 Recompiled v1.2.0 | Windows x64\n\nExtract all files. Open Floigan Bros.exe, browse to your US disc image and wait for verification. A Vulkan graphics driver is required. Saves and logs are stored under %LOCALAPPDATA%\\Floigan Bros.\n",
         encoding="utf-8",
     )
     shutil.make_archive(str(out), "zip", out.parent, out.name)
