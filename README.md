@@ -80,7 +80,9 @@ Install the [ARM64 APK](https://github.com/ch1ppyone/floigan-bros-recomp/release
 
 Touch controls sit beside the 4:3 picture. Drag on the right to move the camera. Connecting a recognized gamepad hides the touch controls and expands the picture. Disconnecting it restores the touch layout.
 
-This is the debug-signed 1.1.0-test5 build distributed with v1.2.0. It reached the junkyard in an Android 16 emulator. Physical devices remain untested. The source tree here covers the desktop builds.
+**Upgrading from Test 5?** Android cannot install this release over the debug-signed APK. Uninstalling Test 5 deletes local saves. Back up your progress before removing it.
+
+The 1.2.0 APK is release-signed. The previous test build reached the junkyard in an Android 16 emulator. Physical devices remain untested. The source tree here covers the desktop builds.
 
 ## Linux Experimental
 
