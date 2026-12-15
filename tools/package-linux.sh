@@ -17,7 +17,7 @@ file "$exe" | grep 'ELF 64-bit.*x86-64'
 ldd "$exe" > "$out/dependencies.log"
 if grep 'not found' "$out/dependencies.log"; then exit 1; fi
 
-name=Floigan-Bros-Linux-x86_64-Experimental
+name=Floigan-Bros-Linux-x86_64
 stage=$(mktemp -d "$out/package.XXXXXX")
 python3 -B -m PyInstaller --onedir --name FloiganBros --distpath "$stage" \
     --workpath "$stage/build" --specpath "$stage" launcher/desktop/launcher.py

@@ -1,16 +1,16 @@
 <div align="center">
   <h1>Floigan Bros. Episode 1 — Recompiled</h1>
   <p><img src="docs/images/logo.png" alt="Floigan Bros. Episode 1 Recompiled" width="520"></p>
-  <p><strong>Floigan Bros. Episode 1 recompiled for macOS Apple Silicon, Windows x64, Android ARM64 (beta) and Linux x86-64 (experimental).</strong></p>
+  <p><strong>Floigan Bros. Episode 1 recompiled for macOS Apple Silicon, Windows x64, Android ARM64 and Linux x86-64.</strong></p>
   <p>
-    <a href="#supported-platforms"><img src="https://img.shields.io/badge/status-experimental-a61930?style=flat-square" alt="Experimental"></a>
+    <a href="https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-238636?style=flat-square" alt="Release v1.2.0"></a>
     <a href="#supported-platforms"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Android%20%7C%20Linux-252529?style=flat-square" alt="macOS, Windows, Android and Linux"></a>
     <a href="#what-you-need"><img src="https://img.shields.io/badge/game_data-not_included-252529?style=flat-square" alt="Game data required"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/build-from_source-252529?style=flat-square" alt="Build from source"></a>
   </p>
 </div>
 
-[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Android](#android-beta) · [Linux](#linux-experimental) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
+[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Android](#android) · [Linux](#linux) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
 
 **Floigan Bros. Recompiled** brings Hoigle and Moigle’s junkyard to macOS, Windows, Android and Linux.
 Play the Dreamcast game with a wider view, a right-stick camera and remappable controls.
@@ -25,63 +25,49 @@ The port uses [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) to
 | --- | --- | --- | --- | --- |
 | **macOS** Apple Silicon | ✅ Playable | PyQt6 or SwiftUI | Vulkan · MoltenVK | Keyboard · Gamepad |
 | **Windows** x64 | 🧪 Tested under Wine | PyQt6 | Vulkan | Keyboard · Gamepad |
-| **Android** ARM64 | Beta | Native Android | Vulkan | Touch · Gamepad |
-| **Linux** x86-64 | 🧪 Experimental | PyQt6 | Vulkan | Keyboard · Gamepad |
+| **Android** ARM64 | ✅ Released | Native Android | Vulkan | Touch · Gamepad |
+| **Linux** x86-64 | ✅ Released | PyQt6 | Vulkan | Keyboard · Gamepad |
 
 The game has been played through to the end on macOS. The Windows build has passed startup, rendering and audio checks under Wine on Apple Silicon. Testing on a Windows PC is still pending. The desktop builds share the same seven launcher tabs.
 
 ## Screenshots
 
-<table>
-  <tr>
-    <th align="center">Android Beta · Touch controls</th>
-    <th align="center">Android Beta · Gamepad</th>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/images/android-touch.png"><img src="docs/images/android-touch.png" width="420" alt="4:3 view with a D-pad on the left and action buttons on the right"></a></td>
-    <td align="center"><a href="docs/images/android-wide.png"><img src="docs/images/android-wide.png" width="420" alt="Widescreen view of the three mice with touch controls hidden"></a></td>
-  </tr>
-  <tr>
-    <th align="center">Android Beta · Launcher</th>
-    <th align="center">Linux Experimental · 16:10</th>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/images/android-launcher.png"><img src="docs/images/android-launcher.png" width="420" alt="Three save slots and HD textures enabled in the Android launcher"></a></td>
-    <td align="center"><a href="docs/images/linux-yard.png"><img src="docs/images/linux-yard.png" width="420" alt="Moigle talking to the mice in the junkyard at 1280 × 800"></a></td>
-  </tr>
-</table>
-
-Android screenshots are from the Android 16 emulator during beta testing. Linux screenshots are from Debian 13 with software Vulkan. Select any screenshot for the full-size image.
+Select a launcher or gameplay screenshot to view it at full size.
 
 <table>
   <tr>
-    <th align="center">macOS launcher</th>
-    <th align="center">Windows launcher · Wine</th>
+    <th width="25%" align="center">macOS</th>
+    <th width="25%" align="center">Windows</th>
+    <th width="25%" align="center">Linux</th>
+    <th width="25%" align="center">Android</th>
   </tr>
   <tr>
-    <td align="center"><a href="docs/images/launcher.png"><img src="docs/images/launcher.png" width="320" alt="Game tab with a verified US disc and display settings"></a></td>
-    <td align="center"><a href="docs/images/launcher-windows.png"><img src="docs/images/launcher-windows.png" width="320" alt="Windows launcher with a verified US disc"></a></td>
+    <td width="25%" align="center" valign="middle"><a href="docs/images/launcher.png"><img src="docs/images/launcher.png" width="210" alt="Game tab with a verified US disc and display settings"></a></td>
+    <td width="25%" align="center" valign="middle"><a href="docs/images/launcher-windows.png"><img src="docs/images/launcher-windows.png" width="210" alt="Windows launcher with a verified US disc"></a></td>
+    <td width="25%" align="center" valign="middle"><a href="docs/images/linux-launcher.png"><img src="docs/images/linux-launcher.png" width="210" alt="Verified US disc and 1280 × 800 display settings on Linux"></a></td>
+    <td width="25%" align="center" valign="middle"><a href="docs/images/android-launcher.png"><img src="docs/images/android-launcher.png" width="210" alt="Three save slots and HD textures enabled in the Android launcher"></a></td>
   </tr>
   <tr>
-    <th align="center">Linux Experimental · Game</th>
-    <th align="center">Linux Experimental · Graphics</th>
+    <th colspan="2" align="center">Android · Touch controls</th>
+    <th colspan="2" align="center">Android · Gamepad</th>
   </tr>
   <tr>
-    <td align="center"><a href="docs/images/linux-launcher.png"><img src="docs/images/linux-launcher.png" width="320" alt="Verified US disc and 1280 × 800 display settings on Linux"></a></td>
-    <td align="center"><a href="docs/images/linux-graphics.png"><img src="docs/images/linux-graphics.png" width="320" alt="Enhanced preset with shadows and SSAO on High, animated grass and enhanced water"></a></td>
+    <td colspan="2" align="center" valign="middle"><a href="docs/images/android-touch.png"><img src="docs/images/android-touch.png" width="420" alt="4:3 view with a D-pad on the left and action buttons on the right"></a></td>
+    <td colspan="2" align="center" valign="middle"><a href="docs/images/android-wide.png"><img src="docs/images/android-wide.png" width="420" alt="Widescreen view of the three mice with touch controls hidden"></a></td>
+  </tr>
+  <tr>
+    <th colspan="2" align="center">Cookies! · Tutorial</th>
+    <th colspan="2" align="center">Linux · Junkyard in 16:10</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center" valign="middle"><a href="docs/images/kitchen.png"><img src="docs/images/kitchen.png" width="420" alt="Moigle at the kitchen table with his crossword"></a></td>
+    <td colspan="2" align="center" valign="middle"><a href="docs/images/linux-yard.png"><img src="docs/images/linux-yard.png" width="420" alt="Moigle talking to the mice in the junkyard at 1280 × 800"></a></td>
   </tr>
 </table>
 
-<table>
-  <tr>
-    <th align="center">Cookies! · Tutorial</th>
-    <th align="center">Moigle’s Secret · The junkyard</th>
-  </tr>
-  <tr>
-    <td align="center"><a href="docs/images/kitchen.png"><img src="docs/images/kitchen.png" width="420" alt="Moigle at the kitchen table with his crossword"></a></td>
-    <td align="center"><a href="docs/images/yard.png"><img src="docs/images/yard.png" width="420" alt="Hoigle running outside the garage with Xbox button prompts"></a></td>
-  </tr>
-</table>
+[Linux graphics settings](docs/images/linux-graphics.png) · [Junkyard with Xbox prompts](docs/images/yard.png)
+
+Windows screenshots were captured under Wine, Android on an Android 16 emulator and Linux on Debian 13 with software Vulkan.
 
 ## What you need
 
@@ -103,9 +89,9 @@ Open the [Apple Silicon DMG](https://github.com/ch1ppyone/floigan-bros-recomp/re
 
 Extract the entire [Windows x64 ZIP](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Windows-x64.zip). Keep the **app** folder next to **Floigan Bros.exe**. The archive includes Python, Qt, SDL3 and CDIrip. Install the graphics driver for your GPU to provide Vulkan.
 
-## Android Beta
+## Android
 
-Install the [ARM64 APK](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Android-arm64-Beta.apk). Select a US CHD or select the GDI or CUE together with all its tracks. Android does not support CDI. Choose one of three local save slots.
+Install the [ARM64 APK](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Android-arm64.apk). Select a US CHD or select the GDI or CUE together with all its tracks. Android does not support CDI. Choose one of three local save slots.
 
 Touch controls sit beside the 4:3 picture. Drag on the right to move the camera. Connecting a recognized gamepad hides the touch controls and expands the picture. Disconnecting it restores the touch layout.
 
@@ -113,9 +99,9 @@ Touch controls sit beside the 4:3 picture. Drag on the right to move the camera.
 
 The 1.2.0 APK is release-signed. The previous test build reached the junkyard in an Android 16 emulator. Physical devices remain untested. The source tree here covers the desktop builds.
 
-## Linux Experimental
+## Linux
 
-Extract the [Linux x86-64 archive](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Linux-x86_64-Experimental.tar.gz) and run `./FloiganBros`. Choose **Video → Deck** for fullscreen 1280 × 800. For controller navigation and system requirements see the [Linux guide](docs/linux.md). The Linux build reached the first junkyard scene at 1280 × 800 under Debian 13 x86-64 in Docker with Xvfb and software Vulkan (Lavapipe). Launcher navigation was tested with a virtual SDL3 gamepad. Steam Deck hardware, real audio output and suspend/resume remain untested.
+Extract the [Linux x86-64 archive](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Linux-x86_64.tar.gz) and run `./FloiganBros`. Choose **Video → Deck** for fullscreen 1280 × 800. For controller navigation and system requirements see the [Linux guide](docs/linux.md). The Linux build reached the first junkyard scene at 1280 × 800 under Debian 13 x86-64 in Docker with Xvfb and software Vulkan (Lavapipe). Launcher navigation was tested with a virtual SDL3 gamepad. Steam Deck hardware, real audio output and suspend/resume remain untested.
 
 ## First launch on desktop
 

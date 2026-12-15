@@ -1,4 +1,4 @@
-# Floigan Bros. Episode 1 Recompiled · Linux Experimental
+# Floigan Bros. Episode 1 Recompiled · Linux
 
 Native x86-64 build for modern Linux. Use a Vulkan-capable graphics driver, SDL3, CA certificates and a desktop session with X11 or XWayland. The reference build uses Debian 13 (glibc 2.41). Older distributions may lack compatible system libraries.
 
@@ -19,4 +19,4 @@ The launcher stores settings, saves, backups and logs in `$XDG_DATA_HOME/Floigan
 
 ## Testing status
 
-This is an experimental desktop build. On Steam Deck, test graphics drivers, controller bindings, save and restore, audio, suspend/resume and frame pacing on hardware before relying on it for a full playthrough.
+On Steam Deck, test graphics drivers, controller bindings, save and restore, audio, suspend/resume and frame pacing on hardware before relying on it for a full playthrough.
