@@ -25,8 +25,8 @@ struct SaveArt {
         quad(icon,x-size/2,y-size/2,size,size,file?.501f:.001f,0,.498f,1,1,tint);
     }
 
-    void text(std::string_view str, float cx, float y, float available, float scale, unsigned color) {
-        struct Glyph { int x,y,w,h,advance,dx,dy; };
+    struct Glyph { int x,y,w,h,advance,dx,dy; };
+    static Glyph glyph(char c) {
         static constexpr Glyph layout[] = {
 #ifdef FLOIGAN_RU_FONT
 #include "ru_glyphs.inc"
@@ -34,10 +34,11 @@ struct SaveArt {
 #include "title_glyphs.inc"
 #endif
         };
-        auto glyph=[](char c) {
-            if (c==' ') return Glyph{0,0,0,0,8,0,0};
-            return layout[(c>=33 && c<=126 ? c : '?')-33];
-        };
+        if (c==' ') return Glyph{0,0,0,0,8,0,0};
+        return layout[(c>=33 && c<=126 ? c : '?')-33];
+    }
+
+    void text(std::string_view str, float cx, float y, float available, float scale, unsigned color) {
         float width=0;
         for (char c:str) width+=float(glyph(c).advance);
         float sx=std::min(.82f*scale,available/std::max(width,1.f));

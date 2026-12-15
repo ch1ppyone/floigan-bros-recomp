@@ -78,6 +78,8 @@ Extract the entire **Floigan Bros Windows x64.zip** archive. Keep the **app** fo
 4. Click **Launch Game**. Press Start at the title screen.
 5. Pick **Cookies!** for the tutorial, **Moigle’s Secret!** for the main game or **Restore Game** to continue.
 
+**Release Page** opens the [project repository](https://github.com/ch1ppyone/floigan-bros-recomp) in your default browser. The game stays in the main menu.
+
 The launcher remembers your disc and save selection. Keep the image and its tracks together if you move them.
 
 ### Saves and monthly content

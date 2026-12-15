@@ -11,3 +11,7 @@ if(WIN32 AND TARGET floiganbros_boot)
     target_link_options(floiganbros_boot PRIVATE -Wl,--stack,67108864)
   endif()
 endif()
+
+if(TARGET floiganbros_boot)
+  target_include_directories(floiganbros_boot PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/gen")
+endif()

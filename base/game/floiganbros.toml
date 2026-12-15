@@ -66,3 +66,5 @@ no_fold = true
 0x8C0B4120 = "floigan_view"
 # Boolean serialization for monthly unlocks. Preserve the mounted save's flags.
 0x8C055F00 = "floigan_save_bool"
+# Intercept the confirmed onlineMenu state in the US front-end dispatcher.
+0x8C0530A0 = "floigan_menu_state@exit"

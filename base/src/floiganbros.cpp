@@ -2,6 +2,7 @@
 #include "geometry_smoothing.h"
 #include "wordmark.h"
 #include "save_picker.h"
+#include "release_page.h"
 #include "monthly_dlc.h"
 #include "dream/runtime/system.h"
 #include "prompts.h"
@@ -117,6 +118,7 @@ const dreamcomp::PortInfo kInfo = [] {
     };
     p.decorate_frame = [](dream::render::Frame& frame) {
         savePicker.decorate(frame);
+        floigan::release_page::relabel(frame);
         customize(frame);
         if (recompiledLogo)
             floigan::wordmark::replace(frame);
@@ -234,4 +236,36 @@ DC_HOOK_EXIT(floigan_save_bool) {
     auto& host = dream::host::host_controls();
     m.write8(0x0c0eabec + pendingMonth, floigan::MonthlyDLC::original(host.mounted_image, pendingMonth-4));
     pendingMonth = 0;
+}
+
+// The US front-end polls FrontEnd_GetState from 0x0c052f06. Only the
+// confirmed Go Online action changes that state to the onlineMenu hash.
+#ifdef DREAM_WITH_RENDERER
+#include "floiganbros.h"
+#include <SDL3/SDL.h>
+#include <cstdio>
+
+namespace {
+void SDLCALL open_release_page(void*) {
+    constexpr auto url = floigan::release_page::url;
+    if (!SDL_OpenURL(url))
+        std::fprintf(stderr, "Release Page: cannot open %s: %s\n", url, SDL_GetError());
+}
+}
+#endif
+
+DC_HOOK_EXIT(floigan_menu_state) {
+#ifdef DREAM_WITH_RENDERER
+    constexpr std::uint32_t onlineMenu = 0x124aca91u, mainMenu = 0x3397800au;
+    if (c.pr != 0x0c052f0au || c.r[0] != onlineMenu || !SDL_WasInit(SDL_INIT_VIDEO))
+        return;
+
+    // Use the same FrontEnd_SetState("mainMenu") as the game's Back action.
+    // Return the new state to this poll, before the modem handlers get installed.
+    c.r[4] = 0x0c0d420cu;
+    dream::gen::fn_0c053000(c, m);
+    c.r[0] = mainMenu;
+    if (!SDL_RunOnMainThread(open_release_page, nullptr, false))
+        std::fprintf(stderr, "Release Page: cannot queue browser request: %s\n", SDL_GetError());
+#endif
 }
