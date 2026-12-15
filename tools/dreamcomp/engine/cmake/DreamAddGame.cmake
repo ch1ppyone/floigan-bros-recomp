@@ -86,10 +86,17 @@ function(dream_add_game id)
   endif()
 
   separate_arguments(DREAM_TRANSLATE_EXTRA_FLAGS)
+  set(_translator dream-translate)
+  if(CMAKE_CROSSCOMPILING)
+    if(NOT EXISTS "${DREAM_TRANSLATE_TOOL}")
+      message(FATAL_ERROR "Set DREAM_TRANSLATE_TOOL to the host dream-translate executable")
+    endif()
+    set(_translator "${DREAM_TRANSLATE_TOOL}")
+  endif()
   add_custom_command(
     OUTPUT ${_units} ${_headers}
-    COMMAND dream-translate game --config ${_toml_path} --out-dir ${_gen} ${DREAM_TRANSLATE_EXTRA_FLAGS}
-    DEPENDS dream-translate ${_toml_path} ${_symbols} ${_bin}
+    COMMAND ${_translator} game --config ${_toml_path} --out-dir ${_gen} ${DREAM_TRANSLATE_EXTRA_FLAGS}
+    DEPENDS ${_translator} ${_toml_path} ${_symbols} ${_bin}
     COMMENT "Translating ${ARG_TITLE}"
     VERBATIM)
 

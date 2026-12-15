@@ -1,18 +1,18 @@
 <div align="center">
   <h1>Floigan Bros. Episode 1 — Recompiled</h1>
   <p><img src="docs/images/logo.png" alt="Floigan Bros. Episode 1 Recompiled" width="520"></p>
-  <p><strong>Floigan Bros. Episode 1 recompiled for macOS on Apple Silicon.</strong></p>
+  <p><strong>Floigan Bros. Episode 1 recompiled for macOS Apple Silicon and Windows x64.</strong></p>
   <p>
     <a href="#supported-platforms"><img src="https://img.shields.io/badge/status-experimental-a61930?style=flat-square" alt="Experimental"></a>
-    <a href="#macos"><img src="https://img.shields.io/badge/macOS-Apple%20Silicon-252529?style=flat-square" alt="macOS on Apple Silicon"></a>
+    <a href="#supported-platforms"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-252529?style=flat-square" alt="macOS and Windows"></a>
     <a href="#what-you-need"><img src="https://img.shields.io/badge/game_data-not_included-252529?style=flat-square" alt="Game data required"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/build-from_source-252529?style=flat-square" alt="Build from source"></a>
   </p>
 </div>
 
-[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [macOS](#macos) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
+[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
 
-**Floigan Bros. Recompiled** brings Hoigle and Moigle’s junkyard to Apple Silicon.
+**Floigan Bros. Recompiled** brings Hoigle and Moigle’s junkyard to macOS and Windows.
 Play the Dreamcast game with a wider view, a right-stick camera and remappable controls.
 The port uses [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) to compile the original SH-4 code ahead of time.
 
@@ -23,20 +23,21 @@ The port uses [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) to
 
 | Platform | Status | Launcher | Graphics | Input |
 | --- | --- | --- | --- | --- |
-| **macOS** Apple Silicon | ✅ Playable | SwiftUI | Vulkan · MoltenVK | Keyboard · Gamepad |
+| **macOS** Apple Silicon | ✅ Playable | PyQt6 or SwiftUI | Vulkan · MoltenVK | Keyboard · Gamepad |
+| **Windows** x64 | 🧪 Tested under Wine | PyQt6 | Vulkan | Keyboard · Gamepad |
 
-The game has been played through to the end on macOS. This repository contains the English development build. There is no packaged release yet.
+The game has been played through to the end on macOS. The Windows build has passed startup, rendering and audio checks under Wine on Apple Silicon. Testing on a Windows PC is still pending. Both desktop builds share the same six launcher tabs.
 
 ## Screenshots
 
 <table>
   <tr>
     <th align="center">macOS launcher</th>
-    <th align="center">Main menu</th>
+    <th align="center">Windows launcher · Wine</th>
   </tr>
   <tr>
     <td align="center"><a href="docs/images/launcher.png"><img src="docs/images/launcher.png" width="320" alt="Game tab with a verified US disc and display settings"></a></td>
-    <td align="center"><a href="docs/images/menu.png"><img src="docs/images/menu.png" width="520" alt="English menu with the Recompiled logo and Cookies! tutorial"></a></td>
+    <td align="center"><a href="docs/images/launcher-windows.png"><img src="docs/images/launcher-windows.png" width="320" alt="Windows launcher with a verified US disc"></a></td>
   </tr>
 </table>
 
@@ -58,13 +59,20 @@ The game has been played through to the end on macOS. This repository contains t
 | Game | US Dreamcast release, `MK-51114 V1.001` |
 | Build input | A GDI descriptor and all its track files in the same folder |
 | Launcher input | GDI, CHD, CUE with its tracks, or CDI |
-| Mac | Apple Silicon with Xcode and the macOS SDK |
+| macOS | Apple Silicon |
+| Windows | x64 PC with a Vulkan-capable graphics driver |
 
 ## macOS
 
-### First launch
+Open **Floigan Bros.app** from the [desktop build](#shared-desktop-launcher). The original SwiftUI launcher remains available separately. Both versions use the same Saves folder, with independent preferences and bindings. Close one before starting the other.
 
-1. [Build the app](#building-from-source) and open **Floigan Bros.app**.
+## Windows
+
+Extract the entire **Floigan Bros Windows x64.zip** archive. Keep the **app** folder next to **Floigan Bros.exe**. The archive includes Python, Qt, SDL3 and CDIrip. Install the graphics driver for your GPU to provide Vulkan.
+
+## First launch
+
+1. Open **Floigan Bros.app** on macOS or **Floigan Bros.exe** on Windows.
 2. In **Game**, click **Browse** and choose your disc image. Wait for the **Verified** label.
 3. In **Saves**, choose **New…** to start a fresh file or **Choose…** to open an existing save.
 4. Click **Launch Game**. Press Start at the title screen.
@@ -74,7 +82,7 @@ The launcher remembers your disc and save selection. Keep the image and its trac
 
 ### Saves and monthly content
 
-The launcher stores local data in `~/Library/Application Support/Floigan Bros/`.
+The launcher stores local data in `~/Library/Application Support/Floigan Bros/` on macOS and `%LOCALAPPDATA%\Floigan Bros` on Windows.
 It opens an existing save in place. Use **Back up now** before playing with an older save.
 
 - **Choose a save file at startup** lets you switch files at the title screen. Press **Z** or **A** to confirm with the default bindings.
@@ -104,7 +112,7 @@ and select an external HD texture pack.
 
 1. **Verify** — dreamcomp checks the executable from your disc against the supported US revision.
 2. **Recompile** — the translator converts Dreamcast SH-4 instructions into C++ during the build.
-3. **Package** — the launcher script bundles the native executable, SDL3, Vulkan loader and MoltenVK into a macOS app.
+3. **Package** — the desktop scripts bundle the native game and SDL3 with the launcher. macOS also includes MoltenVK.
 4. **Play** — the runtime reads game data from your local image. CDIrip prepares CDI tracks once and caches them for later launches.
 
 ## Building from source
@@ -128,12 +136,36 @@ open "Floigan Bros.app"
 
 The verified US release is MK-51114 V1.001. Its `1ST_READ.BIN` has SHA-1 `528d6bd09041fd3918a75c8bb1ebc91b23ffe1cf`. Setup stores the boot executable under `base/game/extracted/` and the local disc path under `base/.dreamcomp/`. Both directories are ignored by Git.
 
+### Shared desktop launcher
+
+Both desktop packages use [the same Qt source](launcher/desktop/launcher.py). The macOS packaging step reuses the native resources from **Floigan Bros.app** built above.
+
+```sh
+python3.13 -m venv workspace/desktop-env
+source workspace/desktop-env/bin/activate
+python -m pip install PyInstaller PyQt6==6.8.1 PyQt6-Qt6==6.8.2 Pillow
+./tools/package-desktop.command
+open "workspace/desktop-mac/Floigan Bros.app"
+```
+
+### Windows x64 from macOS
+
+Use the same Python environment with Pillow. Run the disc setup command above first. The script builds a host translator and cross-compiles the runtime with MinGW. It downloads SDL3, a Vulkan import definition, embedded Python and the Windows Qt wheels. Set `DREAM_WINDOWS_DEPS` to an existing dependency directory to reuse a staged SDL3 and Vulkan installation.
+
+```sh
+brew install mingw-w64
+./tools/build-windows.command
+```
+
+The test archive is `workspace/Floigan Bros Windows x64.zip`. Move the previous output folder before repackaging. Keep all generated binaries and local disc files out of Git.
+
 ### Verify the build
 
 After building the app, run the camera, smoothing, monthly DLC, storage, input and CDI checks.
 
 ```sh
 ./tools/test.command
+python3 launcher/desktop/test_runtime.py
 codesign --verify --deep --strict "Floigan Bros.app"
 ```
 
@@ -149,17 +181,18 @@ codesign --verify --deep --strict "Floigan Bros.app"
 
 ## FAQ
 
-**Do I need Wine or Rosetta?** The game runs natively on Apple Silicon.
+**Do I need Wine or Rosetta?** Both builds run natively on their target architecture. Wine was used for Windows testing on a Mac.
 
 **Can I use a Dreamcast save?** Yes. Select a formatted 128 KiB `.sav`, `.bin` or `.vmu` file under **Saves**.
 
-**Are HD textures required?** No. The game uses the original disc textures by default. External packs go under `~/Library/Application Support/Floigan Bros/HD/`.
+**Are HD textures required?** No. The game uses the original disc textures by default. Choose **Extras → Open HD folder** in the shared launcher to locate external packs.
 
 **Are other languages included?** This build uses English text and voices. Translation and dubbing packs are separate.
 
 ## Credits
 
 - [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) — Dreamcast static recompilation framework.
+- [PyQt6](https://www.riverbankcomputing.com/software/pyqt/) and [Qt](https://www.qt.io/) — shared desktop launcher.
 - [SDL3](https://github.com/libsdl-org/SDL) — window management, input and audio.
 - [MoltenVK](https://github.com/KhronosGroup/MoltenVK) — Vulkan support on macOS.
 - [CDIrip](https://github.com/jozip/cdirip) — CDI conversion by DeXT / Lawrence Williams.
