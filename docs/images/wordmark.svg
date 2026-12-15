@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="236" viewBox="0 0 720 236" role="img" aria-label="Floigan Bros. Episode 1 Recompiled">
+  <defs>
+    <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff5a4"/><stop offset=".55" stop-color="#ffc13e"/><stop offset="1" stop-color="#f47a21"/></linearGradient>
+  </defs>
+  <g transform="translate(0 14) rotate(-4 360 118)" font-family="Trebuchet MS,Arial,sans-serif" text-anchor="middle" font-weight="900" stroke-linejoin="round">
+    <path d="M75 127L102 52 613 43 645 135 540 182 145 179Z" fill="#192d4b" stroke="#132037" stroke-width="9"/>
+    <path d="M96 124L113 65 598 53 626 128 533 168 160 167Z" fill="#366699" stroke="#578eb6" stroke-width="3"/>
+    <g font-size="86" letter-spacing="-5" font-style="italic" paint-order="stroke">
+      <text x="358" y="133" fill="#a33725" stroke="#16223a" stroke-width="15">FLOIGAN BROS.</text>
+      <text x="356" y="124" fill="url(#sun)" stroke="#fff1bc" stroke-width="4">FLOIGAN BROS.</text>
+    </g>
+    <g transform="rotate(6 350 170)">
+      <rect x="177" y="145" width="366" height="53" rx="6" fill="#15243d"/>
+      <rect x="177" y="139" width="366" height="53" rx="6" fill="#ae392d" stroke="#ffce76" stroke-width="3"/>
+      <text x="362" y="176" fill="#fff5ce" font-size="30" letter-spacing="5">RECOMPILED</text>
+      <circle cx="192" cy="165" r="4" fill="#ffce76"/><circle cx="528" cy="165" r="4" fill="#ffce76"/>
+    </g>
+    <g transform="rotate(9 562 40)">
+      <rect x="478" y="15" width="165" height="37" rx="5" fill="#ffc346" stroke="#192d4b" stroke-width="5"/>
+      <text x="561" y="41" font-size="22" fill="#192d4b" letter-spacing="2">EPISODE 1</text>
+    </g>
+  </g>
+</svg>

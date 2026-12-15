@@ -1,0 +1,68 @@
+# Floigan Bros.: Episode 1 (USA), MK-51114 V1.001 (20010706) -- measured on this GDI.
+# Format: tools/dreamcomp/engine/docs/game-config.md. Never commit disc data.
+
+[game]
+id = "floiganbros"
+title = "Floigan Bros.: Episode 1"
+region = "USA"
+product = "MK-51114"
+
+[disc]
+sha1_1st_read = "528d6bd09041fd3918a75c8bb1ebc91b23ffe1cf"
+
+[binary]
+# Written by `python tools/dreamcomp/tools/dc.py setup . --disc ...`; git-ignored.
+path = "extracted/fs/1ST_READ.BIN"
+load_address = 0x8C010000
+link_address = 0x0C010000
+entry = 0x8C010000
+
+[functions]
+pointers = true
+sweep = true
+# From --suggest-config on a 600-frame translated run (2026-11-16): call targets reached at run
+# time that discovery missed. 0x0C020720 is excluded: the image holds zeros there; the game builds
+# its interrupt stub at VBR+0x600 (0x8C020720) at run time, so it stays with the interpreter.
+extra = [0x0C0496C0, 0x0C0496E0, 0x0C049700, 0x0C06B9E0, 0x0C06D8EE, 0x0C06D924,
+         0x0C0ABDAC, 0x0C0ABDAE, 0x0C0ABDB0, 0x0C0ABDB4, 0x0C0ABDB6, 0x0C0ABDB8,
+         0x0C0ABDBA, 0x0C0ABDBC, 0x0C0ABDBE, 0x0C0ABDC0, 0x0C0ABDC4, 0x0C0ABDC6,
+         0x0C0AD1A6, 0x0C0AD1C0, 0x0C0AD1E0, 0x0C0AD200, 0x0C0AD5B2, 0x0C0B2A5C,
+         0x0C0BEE80,
+         # Second pass (run to frame 1302 with Start pressed): switch-table targets inside
+         # 0x0C049640.. and 0x0C0ABDxx/0x0C0B2Axx that are reached only through computed jumps.
+         0x0C049660, 0x0C049680, 0x0C049720, 0x0C0ABDAA, 0x0C0ABDB2, 0x0C0B2A80,
+         0x0C0B2AC0, 0x0C0B2AE0,  # BOMBCATINTRO and SEIZEHILL
+         # Third pass: call targets the runtime reaches through a computed `jsr` (reported as
+         # untranslated after branch fragments were folded). They are instruction starts inside a
+         # translated function, but the game calls them as entry points, so they must stay
+         # functions of their own; discovery could not resolve the register that holds them.
+         0x0C0495F8, 0x0C0496A0, 0x0C0497C8, 0x0C0497CA, 0x0C0498B6, 0x0C0AD1E2,
+         0x0C0B0004, 0x0C0B2B2A,
+         # Fourth pass: resume points the game restores from a task context (`rts` with a PC that
+         # is not a block start) and call targets inside the folded display-list loop. Measured
+         # with --suggest-config on a 2400-frame run.
+         0x0C03F030, 0x0C03F0B4, 0x0C049714, 0x0C049740, 0x0C049760, 0x0C049780,
+         0x0C049782, 0x0C0497A0, 0x0C0497C0, 0x0C049800, 0x0C067AA0, 0x0C0AD222,
+         0x0C0B2B40, 0x0C0B8BC4, 0x0C049802, 0x0c0497a8, 0x0c0b2b46, 0x0c0b2b48, 0x0c0abdc2, 0x0c06d8e6, 0x0c04b5c0, 0x0c04b51e, 0x0c04b680, 0x0c04b682, 0x0c04b580, 0x0c04b540, 0x0c04b560, 0x0c066cc0, 0x0C047BC0]
+
+# Observed at run time: 56 bytes of the image copied below the load address.
+[[relocations]]
+source = 0x0C0CF0AC
+size = 0x38
+dest = 0x8C000078
+
+# VBR+0x600 stub: the game copies the rte trampoline at 0x0C0AC440 to 0x8C020720 and patches its
+# first literal with 0x8C0AC220 (the exception handler). It ran in the dev interpreter on every
+# interrupt (~6600 times per 900 frames). no_fold: the literal is patched at run time.
+[[relocations]]
+source = 0x0C0AC440
+size = 0x20
+dest = 0x8C020720
+entry = 0x8C020720
+no_fold = true
+
+[hooks]
+# US view builder, with eye and target vectors in r5 and r6.
+0x8C0B4120 = "floigan_view"
+# Boolean serialization for monthly unlocks. Preserve the mounted save's flags.
+0x8C055F00 = "floigan_save_bool"
