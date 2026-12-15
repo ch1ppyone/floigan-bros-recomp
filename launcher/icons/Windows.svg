@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#28b7ff"/><stop offset="1" stop-color="#12318a"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ff5212"/><stop offset="1" stop-color="#ffed19"/></linearGradient>
+<path id="letters" fill-rule="evenodd" d="M229 309H500V413H338V470H473V568H338V714H229Z M530 309H683Q818 309 818 411Q818 474 763 496Q833 521 833 595Q833 714 680 714H530Z M640 400V462H680Q713 462 713 431Q713 400 680 400Z M640 547V623H681Q720 623 720 584Q720 547 681 547Z"/>
+</defs>
+<g transform="translate(512 512) scale(1.13) translate(-512 -512)"><g transform="rotate(-8,512,512)"><ellipse cx="512" cy="517" rx="422" ry="306" fill="url(#sky)"/>
+<ellipse cx="512" cy="517" rx="397" ry="278" fill="#111959"/>
+<use href="#letters" transform="translate(-18,26)" fill="#080d33" stroke="#080d33" stroke-width="24" stroke-linejoin="round"/>
+<use href="#letters" fill="url(#gold)" stroke="#fffae5" stroke-width="12" stroke-linejoin="round"/>
+</g></g></svg>

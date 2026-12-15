@@ -30,7 +30,7 @@ strip --strip-unneeded "$game/floigan-bros-recomp"
 cp base/game/floiganbros.toml docs/images/logo.png "$game/"
 mkdir -p "$game/SaveArt"
 cp launcher/SaveArt/*.png "$game/SaveArt/"
-rsvg-convert -w 256 -h 256 launcher/Icon.svg -o "$game/icon.png"
+rsvg-convert -w 256 -h 256 launcher/icons/Linux.svg -o "$game/icon.png"
 rsvg-convert -w 2160 --page-width 2160 --page-height 2160 docs/images/wordmark.svg \
     -o "$game/TitleLogo/64x64_vq4444mm_8a88fcb5bc212855.png"
 cc -O2 -std=gnu99 launcher/third_party/cdirip/{cdirip,buffer,cdi,common,audio}.c -o "$game/cdirip"

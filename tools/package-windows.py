@@ -63,9 +63,9 @@ def build():
         "-o",
         app / "TitleLogo/64x64_vq4444mm_8a88fcb5bc212855.png",
     )
-    run("rsvg-convert", "-w", "512", "launcher/Icon.svg", "-o", app / "icon.png")
+    run("rsvg-convert", "-w", "512", "launcher/icons/Windows.svg", "-o", app / "icon.png")
     Image.open(app / "icon.png").save(
-        work / "icon.ico", sizes=[(n, n) for n in (16, 32, 48, 64, 128, 256)]
+        work / "icon.ico", sizes=[(n, n) for n in (16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 128, 256)]
     )
     (work / "icon.rc").write_text('1 ICON "icon.ico"\n')
     subprocess.run(
