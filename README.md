@@ -10,7 +10,7 @@
   </p>
 </div>
 
-[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Android](#android) · [Linux](#linux) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
+[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [HD comparison](#texture-comparison) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Android](#android) · [Linux](#linux) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
 
 **Floigan Bros. Recompiled** brings Hoigle and Moigle’s junkyard to macOS, Windows, Android and Linux.
 Play the Dreamcast game with a wider view, a right-stick camera and remappable controls.
@@ -68,6 +68,31 @@ Select a launcher or gameplay screenshot to view it at full size.
 [Linux graphics settings](docs/images/linux-graphics.png) · [Junkyard with Xbox prompts](docs/images/yard.png)
 
 Windows screenshots were captured under Wine, Android on an Android 16 emulator and Linux on Debian 13 with software Vulkan.
+
+## Texture comparison
+
+Both columns show the same scenes captured at 1920 × 1080 with 4× MSAA and 16× anisotropic filtering. The first row shows matching crops of the radio. Select a frame to inspect the full image.
+
+<table>
+  <tr>
+    <th align="center">Original textures</th>
+    <th align="center">HD textures · 4×</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/images/original-radio.png"><img src="docs/images/original-radio.png" width="420" alt="Close-up of the radio speaker and grille with original textures"></a></td>
+    <td align="center"><a href="docs/images/hd4x-radio.png"><img src="docs/images/hd4x-radio.png" width="420" alt="Close-up of the radio speaker and grille with HD textures at 4×"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/images/original-cat.png"><img src="docs/images/original-cat.png" width="420" alt="Cat holding the radio beside the wooden garage with original textures"></a></td>
+    <td align="center"><a href="docs/images/hd4x-cat.png"><img src="docs/images/hd4x-cat.png" width="420" alt="Cat holding the radio beside the wooden garage with HD textures at 4×"></a></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="docs/images/original-baron.png"><img src="docs/images/original-baron.png" width="420" alt="Baron in his cabin with patterned walls with original textures"></a></td>
+    <td align="center"><a href="docs/images/hd4x-baron.png"><img src="docs/images/hd4x-baron.png" width="420" alt="Baron in his cabin with patterned walls with HD textures at 4×"></a></td>
+  </tr>
+</table>
+
+The [HD texture pack](https://github.com/ch1ppyone/floigan-bros-recomp/releases/download/hd-4x-v1/Floigan-HD-4x.zip) is optional. You can also download it from the launcher and switch back to **Original** at any time.
 
 ## What you need
 
