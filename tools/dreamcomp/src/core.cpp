@@ -224,6 +224,7 @@ float expanded_target(float window_aspect) {
 class Core final : public dream::host::Extension {
 public:
     const char* name() const override { return "dreamcomp"; }
+    const char* window_title() const override { return g_port ? g_port->title : nullptr; }
 
     void adjust_args(std::vector<std::string>& args) override {
         const bool bare = args.size() == 1;

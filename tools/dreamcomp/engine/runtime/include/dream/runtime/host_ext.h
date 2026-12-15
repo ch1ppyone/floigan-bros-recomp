@@ -32,6 +32,7 @@ class Extension {
 public:
     virtual ~Extension() = default;
     virtual const char* name() const = 0;
+    virtual const char* window_title() const { return nullptr; }
     // Before anything is parsed: the whole command line (args[0] is the program) may be edited,
     // e.g. to turn a bare double-click into a configured windowed run from saved settings.
     virtual void adjust_args(std::vector<std::string>& args) { (void)args; }

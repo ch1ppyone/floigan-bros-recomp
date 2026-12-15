@@ -2408,12 +2408,14 @@ int main(int argc, char** argv) {
         live->window.set_present_path(present_path);
         live->screenshot_at = screenshot_at;
         live->capture_at = capture_at;
-        // The window names the title being run. The config is the only place that name is written
-        // down for a human, and a config without one still gets a window with a name on it.
-        if (!live->start(
-                scale, validation,
-                cfg.title.empty() ? std::string("Dream Recomp") : cfg.title + " - Dream Recomp",
-                render_aspect, fullscreen)) {
+        std::string title = cfg.title.empty() ? "Dream Recomp" : cfg.title + " - Dream Recomp";
+        for (auto* extension : dream::host::extensions()) {
+            if (const char* name = extension->window_title(); name && *name) {
+                title = name;
+                break;
+            }
+        }
+        if (!live->start(scale, validation, title, render_aspect, fullscreen)) {
             std::fprintf(stderr, "window: %s\n", live->error.c_str());
             return 2;
         }

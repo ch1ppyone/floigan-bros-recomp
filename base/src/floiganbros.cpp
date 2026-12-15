@@ -91,7 +91,7 @@ void customize(dream::render::Frame& frame);
 const dreamcomp::PortInfo kInfo = [] {
     dreamcomp::PortInfo p;
     p.id = "floiganbros";
-    p.title = "Floigan Bros.: Episode 1";
+    p.title = "Floigan Bros. Episode 1 \xE2\x80\x94 Recompiled";
     p.on_start = [](dream::System&, dreamcomp::Settings& settings) {
         camera.enabled = settings.get_bool("orbit_camera", false);
         monthly = {};
