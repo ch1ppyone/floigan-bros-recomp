@@ -442,6 +442,10 @@ struct Live {
 
     // The guest has handed the hardware a display list. Draw it, then put the result where the
     // hardware would have put it.
+    bool audio_low = false;
+    bool repeated_frame = false;
+    unsigned audio_repeats = 0;
+
     void render(const std::vector<std::uint32_t>& stream) {
         last_stream = stream;  // kept so F11 can write the list that drew what is on screen
         decoder.reset();
@@ -454,6 +458,15 @@ struct Live {
             ++backgrounds;
         for (auto* e : dream::host::extensions()) e->on_frame(decoder.frame());
         const dream::render::Frame& frame = decoder.frame();
+        // Keep guest logic and port hooks running at full speed when the
+        // mixer falls behind. Reuse at most one frame, never a VRAM write.
+        repeated_frame = audio_low && !repeated_frame && from_renderer && !writeback &&
+                         !offscreen.readback && !await_render && !menu.is_open();
+        if (repeated_frame) {
+            ++audio_repeats;
+            interp_ready = have_prev = false;
+            return;
+        }
         // PT_ALPHA_REF: the punch-through threshold the guest chose, which changes per scene.
         geometry.alpha_ref = static_cast<float>(pvr_.reg(0x11C) & 0xFFu) / 255.0f;
         geometry.shadow_scale = static_cast<float>(pvr_.reg(0x074) & 0xFFu) / 256.0f;
@@ -2426,6 +2439,7 @@ int main(int argc, char** argv) {
             if (pack.empty())
                 continue;
             std::string err;
+            if (&pack == &texture_overlays.back()) replacer.keep_overlays();
             const auto before = replacer.pack_size();
             const auto t0 = std::chrono::steady_clock::now();
             if (replacer.open_pack(pack, &err))
@@ -2437,6 +2451,7 @@ int main(int argc, char** argv) {
             else
                 std::fprintf(stderr, "texture pack: %s\n", err.c_str());
         }
+        if (std::getenv("FLOIGAN_PRELOAD_HD") && !texture_pack.empty()) replacer.preload();
         if (!dump_textures.empty()) {
             std::string err;
             if (replacer.set_dump_dir(dump_textures, &err))
@@ -2624,6 +2639,7 @@ int main(int argc, char** argv) {
                 auto& input = dream::host::host_controls();
                 live->window.camera_input(input.look_x, input.look_y, input.center_camera);
                 input.keyboard_active = live->window.keyboard_active();
+                input.graphics_held = live->window.pad_held(dream::render::PadControl::Graphics);
                 input.smoothing_held = live->window.pad_held(dream::render::PadControl::Smoothing);
                 const auto& bindings = live->window.bindings().gamepad;
                 for (unsigned i = 0; i < 4; ++i) {
@@ -2762,8 +2778,11 @@ int main(int argc, char** argv) {
     aica.on_sample = [&](std::int16_t l, std::int16_t r) {
         ++arm_pcs[(aica.arm.next_pc() & dream::aica::Arm7::kAramMask) >> 2];
 #ifdef DREAM_WITH_AUDIO
-        if (dream::host::host_controls().fast_boot_until_texture)
+        if (window_mode && dream::host::host_controls().fast_boot_until_texture)
             return;
+#ifdef DREAM_WITH_RENDERER
+        if (live) live->audio_low = sink.needs_refill();
+#endif
         if (volume_percent != 100) {  // --volume (dreamcomp); --wav keeps the mixer's own level
             sink.push(static_cast<std::int16_t>(l * volume_percent / 100),
                       static_cast<std::int16_t>(r * volume_percent / 100));
@@ -3155,6 +3174,9 @@ int main(int argc, char** argv) {
 #ifdef DREAM_WITH_AUDIO
     if (sink.is_open()) {
         sink.flush();
+#ifdef DREAM_WITH_RENDERER
+        if (live) std::printf("audio: %u repeated frames\n", live->audio_repeats);
+#endif
         std::printf("audio: %llu samples played in %llu blocks, %llu dropped, %llu underruns, "
                     "%u still queued, playback ratio %.4f\n",
                     static_cast<unsigned long long>(sink.pushed),

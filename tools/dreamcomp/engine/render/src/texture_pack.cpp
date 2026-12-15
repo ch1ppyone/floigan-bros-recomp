@@ -3,6 +3,11 @@
 // it, so version 1 is frozen.
 #include "dream/render/texture_pack.h"
 
+#include <algorithm>
+#include <atomic>
+#include <system_error>
+#include <thread>
+#include <utility>
 #include <chrono>
 #include <cstdio>
 #include <cstring>
@@ -290,6 +295,48 @@ bool TextureReplacer::set_dump_dir(const std::filesystem::path& dir, std::string
             dumped_.insert(hash);
     }
     return true;
+}
+
+void TextureReplacer::preload() {
+    // Decode in small batches. Only the main thread touches the cache, and
+    // oversize packs fall back to on-demand loading at the retention limit.
+    const auto start = std::chrono::steady_clock::now();
+    std::vector<u64> keys;
+    for (const auto& entry : index_)
+        if (!overlay(entry.first) && !loaded_.count(entry.first)) keys.push_back(entry.first);
+    const auto& paths = std::as_const(index_);
+    constexpr size_t batch = 32;
+    for (size_t first = 0; first < keys.size() && retained_bytes_ < retain_budget; first += batch) {
+        const auto count = std::min(batch, keys.size() - first);
+        std::vector<std::unique_ptr<Loaded>> results(count);
+        std::atomic<size_t> next{0};
+        auto decode = [&] {
+            for (size_t i; (i = next++) < count;) {
+                auto slot = std::make_unique<Loaded>();
+                if (png::read_file(paths.at(keys[first+i]), slot->image, nullptr))
+                    results[i] = std::move(slot);
+            }
+        };
+        std::vector<std::thread> pool;
+        pool.reserve(3);
+        for (size_t i = 1; i < std::min<size_t>(4, count); ++i) {
+            try {
+                pool.emplace_back(decode);
+            } catch (const std::system_error&) {
+                break;  // Finish on the available workers.
+            }
+        }
+        decode();
+        for (auto& worker : pool) worker.join();
+        for (size_t i = 0; i < count; ++i) {
+            if (!results[i]) continue;
+            const size_t bytes = results[i]->image.pixels.size() * 4;
+            if (bytes > retain_budget - retained_bytes_) return;
+            retained_bytes_ += bytes;
+            loaded_.emplace(keys[first+i], std::move(results[i]));
+        }
+    }
+    std::printf("texture pack: %zu preloaded in %.1f ms\n", loaded_.size(), ms_since(start));
 }
 
 const png::Image* TextureReplacer::find(const TextureInfo& info, std::uint64_t hash) {

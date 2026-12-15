@@ -72,7 +72,9 @@ public:
     // resolution repeat addressing wraps the outermost half-texel to the opposite edge and outlines
     // every quad. It is part of the key: the same texture can be tiled by one polygon and not by
     // another, and the two need different samplers.
-    VkDescriptorSet get(VkCommandBuffer cmd, std::uint32_t tcw, std::uint32_t tsp, bool tiled);
+    VkDescriptorSet get(VkCommandBuffer cmd, std::uint32_t tcw, std::uint32_t tsp, bool tiled,
+                        bool original = false, std::uint64_t* hash = nullptr);
+    VkDescriptorSet scene_depth(VkCommandBuffer cmd, const std::vector<std::uint32_t>& pixels);
 
     // A 1x1 opaque white texture, bound when a polygon's own texture could not be decoded. The
     // shader is told not to sample, but Vulkan still wants a valid set bound, and a white texel
@@ -118,7 +120,7 @@ private:
         VkDescriptorSet set = VK_NULL_HANDLE;
         HostBuffer staging;
         TextureInfo info;
-        std::uint64_t last_frame = 0;
+        std::uint64_t hash = 0, last_frame = 0;
     };
     // Per hardware key: what the key needs to know before the texture is decoded (dreamcomp).
     struct Meta {
@@ -165,6 +167,9 @@ private:
     std::unordered_map<std::uint64_t, Entry> entries_;
     std::unordered_map<std::uint32_t, VkSampler> samplers_;
     Entry fallback_{};
+    Entry depth_[kStageSlots];
+    unsigned depth_slot_ = 0;
+    VkDescriptorSet bind_image(Entry& entry);
     const std::uint8_t* vram_ = nullptr;
     std::size_t vram_size_ = 0;
     std::uint32_t palette_[1024]{};

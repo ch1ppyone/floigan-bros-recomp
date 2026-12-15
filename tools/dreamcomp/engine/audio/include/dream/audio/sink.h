@@ -42,6 +42,11 @@ public:
     // How many samples the device still has to play. The launcher uses it to tell "the guest is
     // ahead" from "the guest is behind" when it reports.
     unsigned queued_samples() const;
+    // At block boundaries, report when less than two guest frames of
+    // audio remain. Startup and unpaced recording never request a repeat.
+    bool needs_refill() const {
+        return paced_ && is_open() && blocks > 8 && low_;
+    }
 
     // How full the queue is allowed to get before samples are dropped. Roughly a fifth of a second
     // at 44.1 kHz: enough to ride out a slow frame, short enough that sound stays in step with the
@@ -68,6 +73,7 @@ private:
     std::vector<std::int16_t> block_;
     bool paced_ = false;
     bool priming_ = false;
+    bool low_ = false;
     std::string error_;
 };
 

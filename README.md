@@ -26,7 +26,7 @@ The port uses [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) to
 | **macOS** Apple Silicon | ✅ Playable | PyQt6 or SwiftUI | Vulkan · MoltenVK | Keyboard · Gamepad |
 | **Windows** x64 | 🧪 Tested under Wine | PyQt6 | Vulkan | Keyboard · Gamepad |
 
-The game has been played through to the end on macOS. The Windows build has passed startup, rendering and audio checks under Wine on Apple Silicon. Testing on a Windows PC is still pending. Both desktop builds share the same six launcher tabs.
+The game has been played through to the end on macOS. The Windows build has passed startup, rendering and audio checks under Wine on Apple Silicon. Testing on a Windows PC is still pending. Both desktop builds share the same seven launcher tabs.
 
 ## Screenshots
 
@@ -64,11 +64,11 @@ The game has been played through to the end on macOS. The Windows build has pass
 
 ## macOS
 
-Open **Floigan Bros.app** from the [desktop build](#shared-desktop-launcher). The original SwiftUI launcher remains available separately. Both versions use the same Saves folder, with independent preferences and bindings. Close one before starting the other.
+Open the [Apple Silicon DMG](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-macOS-Apple-Silicon.dmg), drag **Floigan Bros.app** to Applications and launch it. The original SwiftUI launcher remains available separately. Both versions use the same Saves folder, with independent preferences and bindings. Close one before starting the other.
 
 ## Windows
 
-Extract the entire **Floigan Bros Windows x64.zip** archive. Keep the **app** folder next to **Floigan Bros.exe**. The archive includes Python, Qt, SDL3 and CDIrip. Install the graphics driver for your GPU to provide Vulkan.
+Extract the entire [Windows x64 ZIP](https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest/download/Floigan-Bros-Windows-x64.zip). Keep the **app** folder next to **Floigan Bros.exe**. The archive includes Python, Qt, SDL3 and CDIrip. Install the graphics driver for your GPU to provide Vulkan.
 
 ## First launch
 
@@ -96,6 +96,7 @@ It opens an existing save in place. Use **Back up now** before playing with an o
 | --- | --- |
 | Orbit the camera | Right stick or **I / J / K / L** |
 | Recenter | **R3** or **R** |
+| Switch between original and enhanced graphics | **F6** |
 | Toggle model smoothing | **H** |
 | Toggle FPS counter | **F10** |
 | Open the game menu | **Esc** |
@@ -107,8 +108,15 @@ Switch to a controller to see Dreamcast, Xbox or PlayStation icons selected in *
 keep them inside the original frame. The main menu stays centered. You can also adjust MSAA,
 anisotropic filtering and frame interpolation.
 
-**Extras** lets you skip the intro logos, switch back to the original title logo, enable model smoothing
-and download the optional HD Textures 4× pack.
+**Extras** lets you skip the intro logos and switch back to the original title logo.
+
+### Enhanced graphics in 1.1
+
+Open **Graphics** to choose **Original**, **Enhanced** or **Custom**. Enhanced sets shadows and SSAO to High and enables lighting, model smoothing, animated grass and enhanced water. Editing an effect selects Custom. Each quality setting supports Off, Low and High. The optional HD pack is selected separately. Settings apply at launch.
+
+Press **F6** in game or bind **Graphics** to a controller button under **Controls**. Original mode temporarily bypasses the selected texture pack, smoothing, lighting, shadows and environmental effects. It keeps your aspect ratio, HUD, saves and controls. Switch back to restore the selected pack without restarting. **H** changes smoothing in enhanced mode.
+
+Lighting uses screen-space ambient occlusion and soft projected shadows for Hoigle and Moigle. Shadows depend on visible geometry and may fade or shift at screen edges. Grass tufts sway and water surfaces ripple on supported materials. These effects work with the original disc textures too.
 
 ## How it works
 
@@ -189,7 +197,7 @@ codesign --verify --deep --strict "Floigan Bros.app"
 
 **Can I use a Dreamcast save?** Yes. Select a formatted 128 KiB `.sav`, `.bin` or `.vmu` file under **Saves**.
 
-**Are HD textures required?** No. The game uses the original disc textures by default. Choose **Extras → Download HD** in the shared desktop launcher to install and enable HD Textures 4× once. It works offline after installation. Select **Original** to switch back. The disc image stays unchanged.
+**Are HD textures required?** No. The game uses the original disc textures by default. Choose **Graphics → Download HD** in the shared desktop launcher to install and enable HD Textures 4× once. It works offline after installation. Select **Original** to switch back. The disc image stays unchanged.
 
 **Are other languages included?** This build uses English text and voices. Translation and dubbing packs are separate.
 

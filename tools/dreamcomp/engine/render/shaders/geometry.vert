@@ -14,6 +14,7 @@ layout(push_constant) uniform Push {
     vec4 fog_vert;    // used by the fragment shader
     vec4 fog_ram;
     vec4 clip;
+    vec4 lighting;
 } push;
 
 layout(location = 0) in vec3 in_pos;   // x, y in pixels; z is 1/w
@@ -33,5 +34,13 @@ void main() {
     v_offset = in_offset * inv_w;
     v_uv = vec3(in_uv * inv_w, inv_w);
     v_fog = in_fog;
-    gl_Position = vec4(in_pos.xy * push.scale + push.offset, 0.0, 1.0);
+    vec2 pos = in_pos.xy;
+    if ((push.mode & 2048) != 0) {
+        // Grass tufts occupy half-height atlas cells. Pin their bottom edge.
+        float tip = 1. - smoothstep(.04, .94, fract(in_uv.y * 2.));
+        float t = push.lighting.x;
+        float wind = sin(t * 2.45 + in_uv.x * 2.) + .42 * sin(t * 4.1 + in_uv.y * 3.);
+        pos.x += tip * clamp(inv_w * 2700., 0., 5.) * wind;
+    }
+    gl_Position = vec4(pos * push.scale + push.offset, 0.0, 1.0);
 }

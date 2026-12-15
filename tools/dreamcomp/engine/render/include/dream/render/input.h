@@ -47,6 +47,7 @@ enum class PadControl : unsigned {
     Shot,
     Capture,
     PauseMenu,
+    Graphics,
     Count
 };
 constexpr unsigned kPadControlCount = static_cast<unsigned>(PadControl::Count);

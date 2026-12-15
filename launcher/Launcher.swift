@@ -31,7 +31,8 @@ struct Launcher: View {
   @AppStorage("rumble") var rumble = 100.0
 
   @AppStorage("hdTextures") var hdTextures = "off"
-  @AppStorage("globalSmoothing") var globalSmoothing = false
+  @AppStorage("enhancedGraphics") var enhancedGraphics = true
+  @AppStorage("globalSmoothing") var globalSmoothing = true
   @AppStorage("recompiledLogo") var recompiledLogo = true
   @AppStorage("orbitCamera") var orbitCamera = true
   @AppStorage("buttonPrompts") var buttonPrompts = "dc"
@@ -60,6 +61,7 @@ struct Launcher: View {
       "--set", "orbit_camera=\(orbitCamera)", "--set", "button_prompts=\(buttonPrompts)",
       "--set", "monthly_dlc=\(monthlyDLC)",
       "--set", "skip_intro=\(skipIntro)",
+      "--set", "enhanced_graphics=\(enhancedGraphics)",
       "--set", "global_smoothing=\(globalSmoothing)",
       "--set", "recompiled_logo=\(showLogo)",
       "--volume", String(Int(volume)), "--rumble", String(Int(rumble)),
@@ -251,7 +253,8 @@ struct Launcher: View {
         Button("Reset defaults") {
           preset(2, "4:3", "1", "1")
           hdTextures = "off"
-          globalSmoothing = false
+          enhancedGraphics = true
+          globalSmoothing = true
           recompiledLogo = true
           orbitCamera = true
           buttonPrompts = "dc"
@@ -334,6 +337,12 @@ struct Launcher: View {
         row("photo.stack", "HD textures · 4×") {
           pick("Texture pack", Session.textureChoices, $hdTextures)
         }
+        line
+        row("sun.max", "Enhanced graphics") {
+          Text(session.shortcut("graphics")).font(.system(size: 12, weight: .medium)).foregroundStyle(secondary)
+          Toggle("Enhanced graphics", isOn: $enhancedGraphics).labelsHidden()
+            .toggleStyle(.switch).controlSize(.small)
+        }.help("Toggle scene lighting, shadows, ambient occlusion, animated grass and water.")
         line
         row("cube", "Global smoothing") {
           Text(session.shortcut("smoothing")).font(.system(size: 12, weight: .medium)).foregroundStyle(secondary)

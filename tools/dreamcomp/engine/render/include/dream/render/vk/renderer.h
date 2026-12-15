@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "dream/render/display_list.h"
+#include "dream/render/scene_depth.h"
 #include "dream/render/fog.h"
 #include "dream/render/vk/context.h"
 #include "dream/render/vk/resources.h"
@@ -131,6 +132,10 @@ private:
     VkDescriptorSetLayout set_layout_ = VK_NULL_HANDLE;
     TextureCache textures_;
     std::unordered_map<std::uint64_t, VkDescriptorSet> frame_sets_;
+    SceneDepth depth_;
+    VkDescriptorSet depth_set_ = VK_NULL_HANDLE;
+    std::unordered_map<std::uint64_t, Material> materials_;
+    Material material(const Polygon& p) const;
     VkDescriptorSet fallback_set_ = VK_NULL_HANDLE;
     static constexpr unsigned kVertexRing = 4;
     HostBuffer vertex_ring_[kVertexRing];

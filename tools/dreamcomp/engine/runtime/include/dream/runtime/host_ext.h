@@ -94,6 +94,7 @@ struct HostControls {
     std::uint32_t fast_boot_until_texture = 0;
     float look_x = 0, look_y = 0;
     bool center_camera = false;
+    bool graphics_held = false;
     bool smoothing_held = false;
     // A port can select the mounted save while its dedicated picker is visible.
     bool selecting_save = false, confirm_save = false;

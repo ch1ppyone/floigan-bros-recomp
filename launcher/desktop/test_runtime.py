@@ -81,6 +81,22 @@ class DesktopTests(unittest.TestCase):
         self.cfg["textures"] = "off"
         self.assertIn("texture_pack=off", rt.command(self.cfg, self.disc)[0])
 
+    def test_graphics_modes(self):
+        self.assertIn("graphics = key:F6", rt.bindings(self.cfg).decode())
+        for enabled in (True, False):
+            self.cfg["enhanced_graphics"] = enabled
+            args, _ = rt.command(self.cfg, self.disc)
+            self.assertIn("enhanced_graphics=" + str(enabled).lower(), args)
+
+    def test_independent_effects(self):
+        self.cfg.update(dynamic_shadows="low", ssao="off", enhanced_lighting=False,
+                        animated_grass=False, enhanced_water=True, global_smoothing=False)
+        for enabled in (True, False):
+            self.cfg["enhanced_graphics"] = enabled
+            args, _ = rt.command(self.cfg, self.disc)
+            for key in rt.EFFECTS:
+                self.assertEqual(args.count(key + "=" + str(self.cfg[key]).lower()), 1)
+
     def test_binding_slots(self):
         self.cfg["keyboard.recenter.2"] = "key:C"
         self.cfg["gamepad.start"] = "button:back"

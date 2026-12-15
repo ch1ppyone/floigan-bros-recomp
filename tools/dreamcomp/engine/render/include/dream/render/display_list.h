@@ -70,6 +70,18 @@ struct ModifierTriangle {
     bool translucent = false;  // from the translucent modifier list (not drawn, as in Flycast)
 };
 
+// A port can identify materials by the original guest texture, regardless
+// of replacement pack, VRAM address or the order in which levels were loaded.
+enum class Material : unsigned { Scene, Foliage, Water, Terrain, Actor1, Actor2 };
+struct SceneEffects {
+    Material (*classify)(std::uint64_t) = nullptr;
+    float seconds = 0;
+    bool original_textures = false;
+    enum Quality : unsigned { Off, Low, High };
+    Quality shadows = High, ssao = High;
+    bool lighting = true, grass = true, water = true;
+};
+
 // Everything one render needs.
 struct Frame {
     std::vector<Vertex> vertices;
@@ -80,6 +92,7 @@ struct Frame {
     // Diagnostics, and what the headless tests assert on.
     std::uint32_t strips = 0, sprites = 0, dropped_vertices = 0, unknown_parameters = 0;
 
+    SceneEffects effects{};
     void clear();
     std::size_t polygon_count() const noexcept;
 };

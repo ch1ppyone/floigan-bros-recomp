@@ -99,7 +99,8 @@ struct PushConstants {
     float pad[2];       // the shader's vec4 members start on a 16-byte boundary
     float fog_vert[4];  // FOG_COL_VERT (per-vertex fog), RGBA
     float fog_ram[4];   // FOG_COL_RAM (table fog), RGBA
-    float clip[4];      // user clip mode 3: discard inside this rectangle (target pixels)
+    float clip[4];
+    float lighting[4];      // user clip mode 3: discard inside this rectangle (target pixels)
 };
 static_assert(offsetof(PushConstants, fog_vert) == 32, "push constants must match the shaders");
 
@@ -210,8 +211,9 @@ bool Renderer::create(Context& ctx, VkRenderPass render_pass) {
     range.size = sizeof(PushConstants);
     VkPipelineLayoutCreateInfo plci{};
     plci.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    plci.setLayoutCount = 1;
-    plci.pSetLayouts = &set_layout_;
+    VkDescriptorSetLayout layouts[] = {set_layout_, set_layout_};
+    plci.setLayoutCount = 2;
+    plci.pSetLayouts = layouts;
     plci.pushConstantRangeCount = 1;
     plci.pPushConstantRanges = &range;
     if (vkCreatePipelineLayout(ctx.device(), &plci, nullptr, &layout_) != VK_SUCCESS) {
@@ -373,8 +375,24 @@ void Renderer::prepare(VkCommandBuffer upload, const Frame& frame) {
             u.tsp = p.tsp;
             u.tiled = u.tiled || polygon_tiles(frame, p);
         }
-    for (const auto& [key, u] : used)
-        frame_sets_[key] = textures_.get(upload, u.tcw, u.tsp, u.tiled);
+    materials_.clear();
+    depth_set_ = VK_NULL_HANDLE;
+    const auto classify = frame.effects.classify;
+    for (const auto& [key, u] : used) {
+        std::uint64_t hash = 0;
+        frame_sets_[key] = textures_.get(upload, u.tcw, u.tsp, u.tiled,
+                                         frame.effects.original_textures, classify ? &hash : nullptr);
+        if (classify) materials_[key] = classify(hash);
+    }
+    if (classify && (frame.effects.shadows || frame.effects.ssao) && !frame.lists[0].empty()) {
+        depth_.build(frame, [this](const Polygon& p) { return material(p); });
+        depth_set_ = textures_.scene_depth(upload, depth_.pixels);
+    }
+}
+
+Material Renderer::material(const Polygon& p) const {
+    const auto found = materials_.find(texture_key(p));
+    return found == materials_.end() ? Material::Scene : found->second;
 }
 
 void Renderer::draw(VkCommandBuffer cmd, const Frame& frame, const FrameGeometry& geometry,
@@ -423,6 +441,12 @@ void Renderer::draw(VkCommandBuffer cmd, const Frame& frame, const FrameGeometry
     // The guest draws to its own framebuffer size; the window may be any size, and the viewport
     // the caller set already stretches one to the other.
     PushConstants push{};
+    auto depth = depth_set_ ? depth_set_ : fallback_set_;
+    if (!depth) return;
+    vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, layout_, 1, 1, &depth, 0, nullptr);
+    push.lighting[0] = frame.effects.seconds;
+    push.lighting[1] = geometry.width / float(target.width);
+    push.lighting[2] = geometry.height / float(target.height);
     push.scale[0] = 2.0f / geometry.width;
     push.scale[1] = 2.0f / geometry.height;
     push.offset[0] = -1.0f - 2.0f * geometry.left / geometry.width;
@@ -588,6 +612,19 @@ void Renderer::draw(VkCommandBuffer cmd, const Frame& frame, const FrameGeometry
         push.mode |= static_cast<std::int32_t>((fog_off ? 2u : (tsp_fog_control(p.tsp) & 3u)) << 7);
         if (item.blended)
             ++blended_polygons;
+        const auto& fx = frame.effects;
+        if (fx.classify && SceneDepth::surface(frame, p)) {
+            const auto part = material(p);
+            if (!item.blended || part == Material::Terrain) {
+                if (fx.lighting) push.mode |= 1024;
+                if (depth_set_) {
+                    push.mode |= int(fx.ssao) << 13;
+                    if (part < Material::Actor1) push.mode |= int(fx.shadows) << 15;
+                }
+            }
+            if (fx.grass && part == Material::Foliage) push.mode |= 2048;
+            if (fx.water && part == Material::Water) push.mode |= 4096;
+        }
         push.alpha_ref = geometry.alpha_ref;
         vkCmdPushConstants(cmd, layout_, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                            0, sizeof push, &push);

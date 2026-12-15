@@ -61,10 +61,20 @@ public:
     // already there (from an earlier run) are not written again.
     bool set_dump_dir(const std::filesystem::path& dir, std::string* error = nullptr);
 
+    // The last pack is optional scene art. Earlier overlays can contain UI
+    // resources with custom UVs and must survive an in-game graphics change.
+    void keep_overlays() {
+        for (const auto& entry : index_) overlays_.insert(entry.first);
+    }
+    bool overlay(std::uint64_t hash) const { return overlays_.count(hash) != 0; }
+
     bool active() const noexcept { return replacing() || dumping(); }
     bool replacing() const noexcept { return !index_.empty(); }
     bool dumping() const noexcept { return !dump_dir_.empty(); }
     std::size_t pack_size() const noexcept { return index_.size(); }
+
+    // Decode the optional HD pack before playback. Overlays stay lazy.
+    void preload();
 
     // The replacement image for `hash`, loaded on first use and then kept, or null when the pack
     // has none (or its file cannot be read, which is reported once).
@@ -93,7 +103,7 @@ private:
     std::size_t retained_bytes_ = 0;
     png::Image scratch_;  // an image over the budget lives here until the next load
     std::filesystem::path dump_dir_;
-    std::unordered_set<std::uint64_t> dumped_;
+    std::unordered_set<std::uint64_t> overlays_, dumped_;
 };
 
 }  // namespace dream::render

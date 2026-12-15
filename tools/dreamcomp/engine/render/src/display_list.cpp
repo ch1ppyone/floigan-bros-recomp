@@ -112,6 +112,7 @@ bool vertex_is_64(u32 pcw) {
 }  // namespace
 
 void Frame::clear() {
+    effects = {};
     vertices.clear();
     for (auto& l : lists) l.clear();
     modifiers.clear();

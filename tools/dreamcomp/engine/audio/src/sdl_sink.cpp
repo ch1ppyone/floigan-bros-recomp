@@ -18,6 +18,7 @@ bool Sink::open(unsigned rate, bool paced) {
     close();
     const char* mode = std::getenv("DREAM_AUDIO_BACKPRESSURE");
     paced_ = paced && (!mode || *mode != '0');
+    low_ = false;
     priming_ = paced_ && target > 0;
     pushed = dropped = blocks = underruns = 0;
     ratio = 1.0f;
@@ -83,6 +84,7 @@ void Sink::push(std::int16_t left, std::int16_t right) {
             queued = queued_samples();
         }
     }
+    low_ = queued + kBlockFrames < 1792;
     // Ran dry since the last block (not counting the very first fill): something was audible.
     if (queued == 0 && blocks > 0 && !priming_) {
         ++underruns;

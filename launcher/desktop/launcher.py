@@ -48,6 +48,8 @@ QPushButton:hover {background:#345986;}
 QPushButton:pressed {background:#102647;}
 QPushButton:focus,QComboBox:focus {border:1px solid #ffcf45;}
 QPushButton:disabled {color:#869dbe;}
+QPushButton#profile:checked {background:#ffcf45;color:#0c1e39;}
+QComboBox:disabled {color:#879ab3;}
 QPushButton#tab {background:transparent;color:#aec1de;border-radius:0;padding:0;border-bottom:3px solid #2a4669;}
 QPushButton#tab:focus {border:0;border-bottom:3px solid #7b95b6;}
 QPushButton#tab:checked {color:#ffcf45;border-bottom-color:#ffcf45;}
@@ -71,7 +73,8 @@ QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0;}
 QMessageBox {background:#132c50;}
 """
 CONFIG = rt.DATA / "desktop.json"
-TABS = ["Game", "Video", "Extras", "Saves", "Controls", "Logs"]
+TABS = {"Game": 0, "Video": 1, "Graphics": 6, "Extras": 2, "Saves": 3, "Controls": 4, "Logs": 5}
+TAB_NAMES = tuple(TABS)
 PRESETS = {
     "Original": (1, "4:3", 1, 1),
     "Deck": (7, "16:10", 1, 4),
@@ -117,6 +120,27 @@ def icon(i, active):
         p.drawLine(9, 14, 15, 20)
         p.drawLine(15, 20, 9, 26)
         p.drawLine(20, 26, 29, 26)
+    if i == 7:
+        for y in (11, 21, 31):
+            for x in (4, 20):
+                p.drawLine(x, y, x + 8, y - 5)
+                p.drawLine(x + 8, y - 5, x + 16, y)
+    if i == 8:
+        for x, y in ((4, 13), (12, 4), (28, 8), (36, 16)):
+            p.drawLine(20, 33, x, y)
+        p.drawLine(6, 34, 34, 34)
+    if i == 9:
+        for x, y in [(20, 4), (4, 12), (20, 20), (36, 12)]:
+            p.drawLine(x, y, x, y + 16)
+        for y in (4, 20):
+            for x in (4, 36):
+                p.drawLine(20, y, x, y + 8)
+                p.drawLine(x, y + 8, 20, y + 16)
+    if i == 6:
+        p.drawEllipse(12, 12, 16, 16)
+        for dx, dy in [(1,0), (0,1), (-1,0), (0,-1), (1,1), (-1,1), (1,-1), (-1,-1)]:
+            k = 9 if dx and dy else 13
+            p.drawLine(20+k*dx, 20+k*dy, 20+(k+4)*dx, 20+(k+4)*dy)
     p.end()
     return QIcon(pix)
 
@@ -259,10 +283,10 @@ class Window(QWidget):
         if not rt.MAC:
             self.setWindowIcon(QIcon(str(rt.RES / "icon.png")))
         self.resize(
-            564,
+            640,
             min(700, QApplication.primaryScreen().availableGeometry().height() - 50),
         )
-        self.setMinimumSize(550, 490)
+        self.setMinimumSize(620, 490)
         self.cfg = rt.DEFAULTS.copy()
         if CONFIG.exists():
             try:
@@ -271,6 +295,11 @@ class Window(QWidget):
                         self.cfg[k] = v
             except (OSError, ValueError, AttributeError):
                 pass
+        for k in ("dynamic_shadows", "ssao"):
+            if self.cfg[k] not in ("off", "low", "high"):
+                self.cfg[k] = "high"
+        if any(self.cfg[k] != v for k, v in rt.EFFECTS.items()):
+            self.cfg["custom_graphics"] = True
         self.job = self.disc = self.download = None
         self.log = rt.DATA / "game.log"
         outer = layout(self, margin=32)
@@ -291,7 +320,7 @@ class Window(QWidget):
             b.setFixedHeight(45)
             b.setIconSize(QSize(17, 17))
             self.tabs.append(b)
-            bar.addWidget(b, 10 if i != 4 else 12)
+            bar.addWidget(b, 13 if name in ("Graphics", "Controls") else 10)
         outer.addLayout(bar)
         self.stack = QStackedWidget()
         outer.addWidget(self.stack, 1)
@@ -320,7 +349,7 @@ class Window(QWidget):
     def tab(self, n):
         for i, b in enumerate(self.tabs):
             b.setChecked(i == n)
-            b.setIcon(icon(i, i == n))
+            b.setIcon(icon(TABS[TAB_NAMES[i]], i == n))
         self.stack.setCurrentIndex(n)
         self.logs()
 
@@ -359,7 +388,12 @@ class Window(QWidget):
                 "MSAA": 2,
                 "Anisotropic filtering": 2,
                 "HD textures · 4×": 3,
-                "Global smoothing": 2,
+                "Dynamic shadows": 6,
+                "Ambient occlusion (SSAO)": 2,
+                "Enhanced lighting": 6,
+                "Model smoothing": 9,
+                "Animated grass": 8,
+                "Enhanced water": 7,
                 "Recompiled logo": 1,
                 "Skip intro logos": 5,
             }.get(text)
@@ -373,8 +407,21 @@ class Window(QWidget):
             row.addWidget(w)
         self.group.addWidget(box)
 
+    def show_graphics_key(self):
+        binding = self.cfg["keyboard.graphics"] or self.cfg["keyboard.graphics.2"]
+        key = binding.removeprefix("key:")
+        self.graphics_key.setText(
+            f"{key}  ·  Switch between Original and your settings in game."
+            if key else "Assign a Graphics shortcut in Controls."
+        )
+
     def update_value(self, key, value):
         self.cfg[key] = value
+        if key in rt.EFFECTS:
+            self.cfg["custom_graphics"] = True
+            self.sync_profile()
+        if key.startswith("keyboard.graphics") and hasattr(self, "graphics_key"):
+            self.show_graphics_key()
         rt.atomic(CONFIG, json.dumps(self.cfg, indent=2).encode())
 
     def toggle(self, key):
@@ -450,6 +497,9 @@ class Window(QWidget):
         self.body.addLayout(bar)
 
     def reset(self):
+        self.cfg["textures"] = "off"
+        self.apply_profile("Enhanced")
+        self.update_value("saved_effects", {})
         for key, w in self.widgets.items():
             value = rt.DEFAULTS[key]
             if isinstance(w, QComboBox):
@@ -493,11 +543,31 @@ class Window(QWidget):
             label("Deck uses 1280 × 800. Widescreen menus stay centered.", "hint")
         )
 
-    def page_extras(self):
-        self.heading("GAMEPLAY")
+    def page_graphics(self):
+        self.heading("GRAPHICS PRESET")
+        self.profiles = {}
+        bar = layout(horizontal=True, space=7)
+        for name in ("Original", "Enhanced", "Custom"):
+            w = button(name, lambda name=name: self.apply_profile(name))
+            w.setObjectName("profile")
+            w.setCheckable(True)
+            self.profiles[name] = w
+            bar.addWidget(w, 1)
+        self.body.addLayout(bar)
+        self.heading("SCENE EFFECTS")
+        self.panel(36)
+        self.effect_panel = self.group.parentWidget()
+        levels = {"off": "Off", "low": "Low", "high": "High"}
+        self.row("Dynamic shadows", self.choice("dynamic_shadows", levels))
+        self.row("Ambient occlusion (SSAO)", self.choice("ssao", levels))
+        self.row("Enhanced lighting", self.toggle("enhanced_lighting"))
+        self.row("Model smoothing", self.toggle("global_smoothing"))
+        self.row("Animated grass", self.toggle("animated_grass"))
+        self.row("Enhanced water", self.toggle("enhanced_water"))
+        self.body.addSpacing(10)
         self.get_hd = button("Download HD · 223 MB", self.download_hd)
         self.get_hd.setVisible(not rt.has_hd())
-        self.panel(39)
+        self.panel(36)
         self.row(
             "HD textures · 4×",
             self.choice(
@@ -516,7 +586,53 @@ class Window(QWidget):
         ):
             self.widgets["textures"].setCurrentIndex(0)
             self.cfg["textures"] = "off"
-        self.row("Global smoothing", self.toggle("global_smoothing"))
+        self.row("", self.get_hd, button("Open HD folder", lambda: self.open_folder(rt.DATA / "HD")))
+        self.body.addSpacing(10)
+        self.graphics_key = label("", "hint")
+        self.body.addWidget(self.graphics_key)
+        self.show_graphics_key()
+        self.sync_profile()
+
+    def sync_profile(self):
+        active = self.cfg["enhanced_graphics"]
+        name = "Custom" if self.cfg["custom_graphics"] else "Enhanced"
+        for title, w in self.profiles.items():
+            w.setChecked(title == (name if active else "Original"))
+        self.effect_panel.setEnabled(active)
+        for key in (*rt.EFFECTS, "textures"):
+            w = self.widgets[key]
+            w.setEnabled(active)
+            w.blockSignals(True)
+            if isinstance(w, Choice):
+                w.setCurrentIndex(w.findData(self.cfg[key] if active else "off"))
+            else:
+                w.setChecked(active and self.cfg[key])
+            w.blockSignals(False)
+
+    def apply_profile(self, name):
+        # Original bypasses the selected effects at launch. Leave their values
+        # intact so F6 can restore them even when starting in Original.
+        if name == "Enhanced":
+            if self.cfg["custom_graphics"]:
+                self.cfg["saved_effects"] = {k: self.cfg[k] for k in rt.EFFECTS}
+            self.cfg.update(rt.EFFECTS)
+            self.cfg["custom_graphics"] = False
+        elif name == "Custom":
+            if not self.cfg["custom_graphics"]:
+                saved = self.cfg["saved_effects"]
+                for key, default in rt.EFFECTS.items():
+                    value = saved.get(key, default)
+                    if type(value) is type(default) and (
+                        isinstance(value, bool) or value in ("off", "low", "high")
+                    ):
+                        self.cfg[key] = value
+            self.cfg["custom_graphics"] = True
+        self.update_value("enhanced_graphics", name != "Original")
+        self.sync_profile()
+
+    def page_extras(self):
+        self.heading("GAMEPLAY")
+        self.panel()
         self.row("Recompiled logo", self.toggle("recompiled_logo"))
         self.row("Free camera", self.toggle("orbit_camera"))
         self.row(
@@ -529,12 +645,7 @@ class Window(QWidget):
         self.row("Skip intro logos", self.toggle("skip_intro"))
         self.heading("CAMERA CONTROLS")
         self.panel()
-        self.row("Orbit and tilt", button("Remap in Controls", lambda: self.tab(4)))
-        self.row(
-            "Texture packs",
-            self.get_hd,
-            button("Open HD folder", lambda: self.open_folder(rt.DATA / "HD")),
-        )
+        self.row("Orbit and tilt", button("Remap in Controls", lambda: self.tab(TAB_NAMES.index("Controls"))))
 
     def download_hd(self):
         if self.download:
@@ -561,7 +672,9 @@ class Window(QWidget):
             self.get_hd.hide()
             combo = self.widgets["textures"]
             combo.model().item(1).setEnabled(True)
-            combo.setCurrentIndex(1)
+            self.cfg["textures"] = "anime"
+            self.update_value("enhanced_graphics", True)
+            self.sync_profile()
         elif job.error:
             self.error(job.error)
 
@@ -716,6 +829,7 @@ class Window(QWidget):
         for a in rt.ACTIONS:
             key = self.map_key(a)
             self.cfg[key] = rt.DEFAULTS[key]
+        self.show_graphics_key()
         self.update_value("ramp", self.cfg["ramp"])
         self.mapping()
 
@@ -758,7 +872,7 @@ class Window(QWidget):
         )
 
     def logs(self):
-        if self.stack.currentIndex() != 5:
+        if self.stack.currentIndex() != TAB_NAMES.index("Logs"):
             return
         try:
             with self.log.open("rb") as f:
@@ -793,7 +907,7 @@ class Window(QWidget):
             return
         self.launch.setEnabled(False)
         self.launch.setText("Checking disc…" if verify else "Game running")
-        for n in range(5):
+        for n in range(TAB_NAMES.index("Logs")):
             self.stack.widget(n).setEnabled(False)
         if verify:
             self.disc = None
@@ -822,10 +936,10 @@ class Window(QWidget):
                 self.status.setText("Disc check failed")
         self.launch.setText("▶  Launch Game" if self.disc else "Choose Disc")
         self.launch.setEnabled(not self.download)
-        for n in range(5):
+        for n in range(TAB_NAMES.index("Logs")):
             self.stack.widget(n).setEnabled(True)
         if error:
-            self.tab(5)
+            self.tab(TAB_NAMES.index("Logs"))
             self.error(error)
 
     def closeEvent(self, event):

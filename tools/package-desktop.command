@@ -11,5 +11,6 @@ python3 -m PyInstaller --windowed --onedir --hidden-import pkgutil --name "Floig
 app="$out/Floigan Bros.app"
 ditto "$src/Resources" "$app/Contents/Resources"
 ditto "$src/Frameworks" "$app/Contents/Frameworks"
+plutil -replace CFBundleShortVersionString -string 1.1.0 "$app/Contents/Info.plist"
 codesign --force --deep --sign - "$app"
 codesign --verify --deep --strict "$app"

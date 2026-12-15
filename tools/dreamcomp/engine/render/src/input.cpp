@@ -40,6 +40,7 @@ constexpr Entry kEntries[] = {
     {PadControl::Shot, "screenshot", "SCREENSHOT"},
     {PadControl::Capture, "capture", "CAPTURE"},
     {PadControl::PauseMenu, "pause_menu", "GAME MENU"},
+    {PadControl::Graphics, "graphics", "GRAPHICS"},
 };
 static_assert(sizeof kEntries / sizeof kEntries[0] == kPadControlCount,
               "every PadControl needs a file key and a label");
@@ -184,6 +185,7 @@ Bindings Bindings::defaults() {
     k.gamepad[PadControl::LookRight] = axis("rightx", 1);
     k.keyboard[PadControl::Recenter] = key("R");
     k.gamepad[PadControl::Recenter] = btn("rightstick");
+    k.keyboard[PadControl::Graphics] = key("F6");
     k.keyboard[PadControl::Smoothing] = key("H");
     k.keyboard[PadControl::Fps] = key("F10");
     k.keyboard[PadControl::Shot] = key("F12");

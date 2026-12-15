@@ -34,6 +34,14 @@ if MAC:
 RES = Path(os.environ.get("FLOIGAN_RESOURCES", resources)).resolve()
 BIN = RES / "runtime" if MAC else RES
 SAVES = DATA / "Saves"
+EFFECTS = dict(
+    dynamic_shadows="high",
+    ssao="high",
+    enhanced_lighting=True,
+    global_smoothing=True,
+    animated_grass=True,
+    enhanced_water=True,
+)
 DEFAULTS = dict(
     aspect="4:3",
     scale=2,
@@ -48,7 +56,10 @@ DEFAULTS = dict(
     orbit_camera=True,
     file_picker=True,
     monthly_dlc=False,
-    global_smoothing=False,
+    enhanced_graphics=True,
+    custom_graphics=False,
+    saved_effects={},
+    **EFFECTS,
     skip_intro=True,
     recompiled_logo=True,
     button_prompts="dc",
@@ -58,7 +69,7 @@ DEFAULTS = dict(
     deadzone=20,
     ramp=True,
 )
-ACTIONS = "a b x y start dpad_up dpad_down dpad_left dpad_right ltrigger rtrigger stick_up stick_down stick_left stick_right look_up look_down look_left look_right recenter smoothing fps_counter screenshot capture pause_menu".split()
+ACTIONS = "a b x y start dpad_up dpad_down dpad_left dpad_right ltrigger rtrigger stick_up stick_down stick_left stick_right look_up look_down look_left look_right recenter smoothing fps_counter screenshot capture pause_menu graphics".split()
 KEYS = "Z X A S Return Up Down Left Right Q W Up Down Left Right I K J L R H F10 F12 F11".split()
 BUTTONS = "a b x y start dpup dpdown dpleft dpright".split()
 AXES = "lefttrigger+ righttrigger+ lefty- lefty+ leftx- leftx+ righty- righty+ rightx- rightx+".split()
@@ -67,10 +78,10 @@ PAD = (
     + ["axis:" + a for a in AXES]
     + ["button:rightstick"]
     + [""] * 4
-    + ["button:back"]
+    + ["button:back", ""]
 )
 for device, mapping in [
-    ("keyboard", ["key:" + k for k in KEYS] + [""]),
+    ("keyboard", ["key:" + k for k in KEYS] + ["", "key:F6"]),
     ("gamepad", PAD),
 ]:
     for action, value in zip(ACTIONS, mapping, strict=True):
@@ -242,6 +253,8 @@ def command(cfg, disc, verify=False):
             str(DATA / "verify.bin"),
         ], env
     model = cfg["textures"]
+    if model == "anime" and cfg["enhanced_graphics"]:
+        env["FLOIGAN_PRELOAD_HD"] = "1"
     folder = hd_path() if model == "anime" else DATA / "HD" / model
     if model != "off" and not any(folder.glob("*.png")):
         raise ValueError("Install textures in " + str(folder) + " or choose Original.")
@@ -266,7 +279,7 @@ def command(cfg, disc, verify=False):
         "--set",
         "auto_select_save=true",
     ]
-    for key in "fps fullscreen hud_layout orbit_camera button_prompts monthly_dlc skip_intro global_smoothing recompiled_logo file_picker".split():
+    for key in "fps fullscreen hud_layout orbit_camera button_prompts monthly_dlc skip_intro enhanced_graphics recompiled_logo file_picker".split() + list(EFFECTS):
         args += ["--set", key + "=" + str(cfg[key]).lower()]
     if cfg["counter"]:
         args.append("--fps")

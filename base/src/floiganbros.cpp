@@ -1,5 +1,6 @@
 #include "camera_collision.h"
 #include "geometry_smoothing.h"
+#include "materials.h"
 #include "wordmark.h"
 #include "save_picker.h"
 #include "release_page.h"
@@ -79,6 +80,9 @@ struct Camera {
 
 Prompts prompts = Prompts::Dreamcast;
 bool hdHud = false;
+bool enhanced = false, graphicsHeld = false;
+dream::render::SceneEffects effects;
+unsigned sceneTicks = 0;
 bool globalSmoothing = false;
 bool recompiledLogo = false;
 floigan::SavePicker savePicker;
@@ -99,7 +103,20 @@ const dreamcomp::PortInfo kInfo = [] {
         unlockMonths = settings.get_bool("monthly_dlc", false);
         savePicker = {settings.get_bool("auto_select_save", false)};
         hdHud = settings.get_bool("hd_hud", false);
-        globalSmoothing = settings.get_bool("global_smoothing", false);
+        enhanced = settings.get_bool("enhanced_graphics", true);
+        using Effects = dream::render::SceneEffects;
+        const auto quality = [&](const char* key) {
+            const auto value = settings.get(key, "high");
+            return value == "off" ? Effects::Off : value == "low" ? Effects::Low : Effects::High;
+        };
+        effects.shadows = quality("dynamic_shadows");
+        effects.ssao = quality("ssao");
+        effects.lighting = settings.get_bool("enhanced_lighting", true);
+        effects.grass = settings.get_bool("animated_grass", true);
+        effects.water = settings.get_bool("enhanced_water", true);
+        graphicsHeld = false;
+        sceneTicks = 0;
+        globalSmoothing = settings.get_bool("global_smoothing", true);
         recompiledLogo = settings.get_bool("recompiled_logo", false);
         smoothingKeyHeld = false;
         const auto style = settings.get("button_prompts", "dc");
@@ -112,6 +129,17 @@ const dreamcomp::PortInfo kInfo = [] {
             dream::host::host_controls().fast_boot_until_texture = titleFence;
     };
     p.on_vblank = [](dream::System& sys, dreamcomp::Settings&) {
+#ifdef DREAM_WITH_RENDERER
+        const bool pressed = dream::host::host_controls().smoothing_held;
+        if (pressed && !smoothingKeyHeld)
+            globalSmoothing = !globalSmoothing;
+        smoothingKeyHeld = pressed;
+#endif
+        const bool graphics = dream::host::host_controls().graphics_held;
+        if (graphics && !graphicsHeld)
+            enhanced = !enhanced;
+        graphicsHeld = graphics;
+        ++sceneTicks;
         camera.tick();
         savePicker.tick();
         if (unlockMonths) monthly.apply({sys.memory.ram(), dream::mem::DcMemory::kRamSize});
@@ -122,14 +150,15 @@ const dreamcomp::PortInfo kInfo = [] {
         customize(frame);
         if (recompiledLogo)
             floigan::wordmark::replace(frame);
-#ifdef DREAM_WITH_RENDERER
-        const bool pressed = dream::host::host_controls().smoothing_held;
-        if (pressed && !smoothingKeyHeld)
-            globalSmoothing = !globalSmoothing;
-        smoothingKeyHeld = pressed;
-#endif
-        if (globalSmoothing)
-            floigan::smoothing::apply(frame);
+        frame.effects = effects;
+        frame.effects.original_textures = !enhanced;
+        if (enhanced) {
+            if (effects.shadows || effects.ssao || effects.lighting || effects.grass || effects.water)
+                frame.effects.classify = floigan::material;
+            frame.effects.seconds = float(sceneTicks) / 60.f;
+            if (globalSmoothing)
+                floigan::smoothing::apply(frame);
+        }
     };
     p.expand_projected_frame = true;
     p.place_edge_hud = place_edge_hud;
@@ -212,7 +241,7 @@ void customize(dream::render::Frame& frame) {
         camera.gameplay = 4;
     if (keys) floigan::dialog_keys(frame, keys);
     if (center != 0.f && (keys || hdHud || prompts != Prompts::Dreamcast))
-        floigan::captions(frame, center, prompts, input.face_buttons, hdHud, keys);
+        floigan::captions(frame, center, prompts, input.face_buttons, hdHud && enhanced, keys);
 }
 }
 

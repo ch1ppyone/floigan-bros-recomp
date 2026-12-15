@@ -1,5 +1,6 @@
 // See texture_cache.h.
 #include "dream/render/vk/texture_cache.h"
+#include "dream/render/scene_depth.h"
 
 #include "dream/render/png.h"
 
@@ -254,34 +255,35 @@ bool TextureCache::upload(VkCommandBuffer cmd, Entry& e, const std::vector<std::
         std::memcpy(dst + offsets[l], data.data(), data.size() * 4);
     }
 
-    VkImageCreateInfo ici{};
-    ici.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-    ici.imageType = VK_IMAGE_TYPE_2D;
-    ici.format = VK_FORMAT_R8G8B8A8_UNORM;
-    ici.extent = {width, height, 1};
-    ici.mipLevels = levels;
-    ici.arrayLayers = 1;
-    ici.samples = VK_SAMPLE_COUNT_1_BIT;
-    ici.tiling = VK_IMAGE_TILING_OPTIMAL;
-    ici.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
-    ici.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    if (vkCreateImage(ctx_->device(), &ici, nullptr, &e.image) != VK_SUCCESS)
-        return false;
+    if (!e.image) {
+        VkImageCreateInfo ici{};
+        ici.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+        ici.imageType = VK_IMAGE_TYPE_2D;
+        ici.format = VK_FORMAT_R8G8B8A8_UNORM;
+        ici.extent = {width, height, 1};
+        ici.mipLevels = levels;
+        ici.arrayLayers = 1;
+        ici.samples = VK_SAMPLE_COUNT_1_BIT;
+        ici.tiling = VK_IMAGE_TILING_OPTIMAL;
+        ici.usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+        ici.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        if (vkCreateImage(ctx_->device(), &ici, nullptr, &e.image) != VK_SUCCESS)
+            return false;
 
-    VkMemoryRequirements req{};
-    vkGetImageMemoryRequirements(ctx_->device(), e.image, &req);
-    const std::uint32_t type = find_memory_type(ctx_->physical_device(), req.memoryTypeBits,
-                                                VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-    if (type == UINT32_MAX)
-        return false;
-    VkMemoryAllocateInfo mai{};
-    mai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-    mai.allocationSize = req.size;
-    mai.memoryTypeIndex = type;
-    if (vkAllocateMemory(ctx_->device(), &mai, nullptr, &e.memory) != VK_SUCCESS)
-        return false;
-    vkBindImageMemory(ctx_->device(), e.image, e.memory, 0);
-
+        VkMemoryRequirements req{};
+        vkGetImageMemoryRequirements(ctx_->device(), e.image, &req);
+        const std::uint32_t type = find_memory_type(ctx_->physical_device(), req.memoryTypeBits,
+                                                    VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+        if (type == UINT32_MAX)
+            return false;
+        VkMemoryAllocateInfo mai{};
+        mai.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
+        mai.allocationSize = req.size;
+        mai.memoryTypeIndex = type;
+        if (vkAllocateMemory(ctx_->device(), &mai, nullptr, &e.memory) != VK_SUCCESS)
+            return false;
+        vkBindImageMemory(ctx_->device(), e.image, e.memory, 0);
+    }
     VkImageMemoryBarrier to_dst{};
     to_dst.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
     to_dst.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
@@ -312,6 +314,7 @@ bool TextureCache::upload(VkCommandBuffer cmd, Entry& e, const std::vector<std::
     vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
                          0, 0, nullptr, 0, nullptr, 1, &to_read);
 
+    if (e.view) return true;
     VkImageViewCreateInfo vci{};
     vci.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
     vci.image = e.image;
@@ -324,7 +327,7 @@ bool TextureCache::upload(VkCommandBuffer cmd, Entry& e, const std::vector<std::
 }
 
 VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::uint32_t tsp,
-                                  bool tiled) {
+                                  bool tiled, bool original, std::uint64_t* identity) {
     if (!vram_ || !ctx_)
         return VK_NULL_HANDLE;
     if (stride_changed_) {
@@ -339,6 +342,8 @@ VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::u
                         // is part of the descriptor set, so it is part of the key (dreamcomp):
                         // the first polygon to use a texture no longer decides it for all.
                         (static_cast<std::uint64_t>((tsp >> 8) & 0x7FFu) << 7);
+    // Separate cache entries avoid a device-wide flush on every mode change.
+    if (original) key |= 1ull << 19;
     // Indexed textures: fold in the content of the palette banks they read (dreamcomp), so a
     // palette change selects a different entry instead of invalidating this one.
     {
@@ -360,6 +365,7 @@ VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::u
         }
     }
     if (auto it = entries_.find(key); it != entries_.end()) {
+        if (identity) *identity = it->second.hash;
         ++hits;
         it->second.last_frame = frame_;
         return it->second.set;
@@ -376,14 +382,16 @@ VkDescriptorSet TextureCache::get(VkCommandBuffer cmd, std::uint32_t tcw, std::u
     std::uint64_t hash = 0;
     bool hashed = false;
     const png::Image* replacement = nullptr;
-    if (replacer_.active() && !rendered_into(e.info)) {
+    if ((identity || replacer_.active()) && !rendered_into(e.info)) {
         const auto t0 = std::chrono::steady_clock::now();
         hashed = texture_hash(e.info, vram_, vram_size_, palette_, hash);
         replacer_.hash_ms +=
             std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0)
                 .count();
         replacer_.hashed += hashed ? 1u : 0u;
-        if (hashed && replacer_.replacing()) {
+        e.hash = hash;
+        if (identity) *identity = hash;
+        if (hashed && replacer_.replacing() && (!original || replacer_.overlay(hash))) {
             replacement = replacer_.find(e.info, hash);
             const std::uint32_t limit = ctx_->caps().max_texture_size;
             if (replacement && limit &&
@@ -505,31 +513,52 @@ VkDescriptorSet TextureCache::fallback(VkCommandBuffer cmd) {
     if (!upload(cmd, fallback_, white, 1, 1))
         return VK_NULL_HANDLE;
     fallback_.sampler = sampler_for(0, false);
+    return bind_image(fallback_);
+}
+
+VkDescriptorSet TextureCache::scene_depth(VkCommandBuffer cmd, const std::vector<std::uint32_t>& pixels) {
+    Entry& image = depth_[depth_slot_];
+    depth_slot_ = (depth_slot_ + 1) % kStageSlots;
+    if (!upload(cmd, image, pixels, SceneDepth::width, SceneDepth::height)) {
+        free_entry(image);
+        image = Entry{};
+        return VK_NULL_HANDLE;
+    }
+    if (image.set) return image.set;
+    image.sampler = sampler_for(1u << 13, false); // bilinear depth samples
+    return bind_image(image);
+}
+
+VkDescriptorSet TextureCache::bind_image(Entry& entry) {
     VkDescriptorSetAllocateInfo dsai{};
     dsai.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
     dsai.descriptorPool = pool_;
     dsai.descriptorSetCount = 1;
     dsai.pSetLayouts = &layout_;
-    if (vkAllocateDescriptorSets(ctx_->device(), &dsai, &fallback_.set) != VK_SUCCESS)
+    if (vkAllocateDescriptorSets(ctx_->device(), &dsai, &entry.set) != VK_SUCCESS)
         return VK_NULL_HANDLE;
     VkDescriptorImageInfo image{};
-    image.sampler = fallback_.sampler;
-    image.imageView = fallback_.view;
+    image.sampler = entry.sampler;
+    image.imageView = entry.view;
     image.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     VkWriteDescriptorSet write{};
     write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-    write.dstSet = fallback_.set;
+    write.dstSet = entry.set;
     write.descriptorCount = 1;
     write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
     write.pImageInfo = &image;
     vkUpdateDescriptorSets(ctx_->device(), 1, &write, 0, nullptr);
-    return fallback_.set;
+    return entry.set;
 }
 
 void TextureCache::destroy() {
     if (!ctx_ || !ctx_->device())
         return;
     invalidate();
+    for (auto& image : depth_) {
+        free_entry(image);
+        image = Entry{};
+    }
     if (fallback_.view)
         vkDestroyImageView(ctx_->device(), fallback_.view, nullptr);
     if (fallback_.image)
