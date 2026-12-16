@@ -21,6 +21,8 @@ The port uses [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) to
 > The desktop launcher accepts GDI, CHD, CUE and CDI images. For the [source build](#building-from-source), use a GDI with its tracks.
 
 > **AI-assisted development:** This project was developed with extensive assistance from AI coding tools, including OpenAI Codex.
+>
+> **Experimental project:** This project is an experiment exploring how far AI-assisted reverse engineering, game recompilation, and software development can go.
 
 ## Supported platforms
 
