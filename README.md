@@ -7,10 +7,11 @@
     <a href="#supported-platforms"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Android%20%7C%20Linux-252529?style=flat-square" alt="macOS, Windows, Android and Linux"></a>
     <a href="#what-you-need"><img src="https://img.shields.io/badge/game_data-not_included-252529?style=flat-square" alt="Game data required"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/build-from_source-252529?style=flat-square" alt="Build from source"></a>
+    <a href="#ai-usage--contribution-policy"><img src="https://img.shields.io/badge/AI--assisted-7950f2?style=flat-square" alt="AI-assisted development"></a>
   </p>
 </div>
 
-[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [HD comparison](#texture-comparison) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Android](#android) · [Linux](#linux) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq)
+[Supported platforms](#supported-platforms) · [Screenshots](#screenshots) · [HD comparison](#texture-comparison) · [What you need](#what-you-need) · [macOS](#macos) · [Windows](#windows) · [Android](#android) · [Linux](#linux) · [Controls](#controls-and-settings) · [How it works](#how-it-works) · [Build](#building-from-source) · [FAQ](#faq) · [AI policy](#ai-usage--contribution-policy)
 
 **Floigan Bros. Recompiled** brings Hoigle and Moigle’s junkyard to macOS, Windows, Android and Linux.
 Play the Dreamcast game with a wider view, a right-stick camera and remappable controls.
@@ -272,6 +273,21 @@ codesign --verify --deep --strict "Floigan Bros.app"
 **Are HD textures required?** No. The game uses the original disc textures by default. Choose **Graphics → Download HD** in the shared desktop launcher to install and enable HD Textures 4× once. It works offline after installation. Select **Original** to switch back. The disc image stays unchanged.
 
 **Are other languages included?** This build uses English text and voices. Translation and dubbing packs are separate.
+
+## AI Usage & Contribution Policy
+
+This project openly embraces AI-assisted development, including reverse engineering, code generation, debugging, optimization, documentation, and tooling.
+
+Both human-written and AI-assisted contributions are welcome, provided they:
+
+- Are properly tested and reviewed.
+- Respect third-party licenses and attribution requirements.
+- Do not redistribute proprietary game code or assets without authorization.
+- Are maintainable and do not introduce unnecessary complexity.
+
+Contributors are responsible for the quality and correctness of their submissions, regardless of the tools used.
+
+**We judge contributions by their quality, functionality, and reliability — not by whether they were written by hand or with AI assistance.**
 
 ## Credits
 
