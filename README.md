@@ -20,6 +20,8 @@ The port uses [dreamcomp](https://github.com/danielgomesvieira2000/dreamcomp) to
 > **Bring your own game.** You need the US edition of *Floigan Bros. Episode 1*.
 > The desktop launcher accepts GDI, CHD, CUE and CDI images. For the [source build](#building-from-source), use a GDI with its tracks.
 
+> **AI-assisted development:** This project was developed with extensive assistance from AI coding tools, including OpenAI Codex.
+
 ## Supported platforms
 
 | Platform | Status | Launcher | Graphics | Input |
