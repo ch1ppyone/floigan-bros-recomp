@@ -76,6 +76,8 @@ Windows screenshots were captured under Wine, Android on an Android 16 emulator 
 
 ## Texture comparison
 
+> **HD Texture Pack Disclosure:** The optional HD texture pack was created using AI-assisted upscaling and image processing of the original game textures. It is an experimental visual enhancement, not a replacement of the original artistic work. All rights to the underlying artwork remain with their respective rights holders. The original textures remain available.
+
 Both columns show the same scenes captured at 1920 × 1080 with 4× MSAA and 16× anisotropic filtering. The first row shows matching crops of the radio. Select a frame to inspect the full image.
 
 <table>
