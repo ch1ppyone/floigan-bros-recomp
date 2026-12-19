@@ -120,7 +120,8 @@ struct SavePicker {
             return;
         }
         // Confirm only the original A1 selection. Never press through a later dialog.
-        unsigned start=interactive ? 95 : 6;
+        // Wait for the VMU menu fade before confirming the default slot.
+        unsigned start=interactive ? 95 : 45;
         host.confirm_save=ticks>=start && ticks<start+8;
         if (++ticks>=180 && interactive) { ticks=0; held=true; failed=true; }
     }

@@ -2367,6 +2367,12 @@ int main(int argc, char** argv) {
                     scripted.push_back({frame, n.bit});
         }
     }
+    // SDL can refresh the pad after VBlank, before the game polls Maple in software.
+    dream::maple::ControllerState raw_pad;
+    auto update_player = [&] {
+        auto& input = dream::host::host_controls();
+        pad_ptr->state = input.player_input(raw_pad, card_ptr && card_ptr->formatted());
+    };
     sys.spg.on_vblank_out = [&] {
         for (auto* e : dream::host::extensions()) e->on_vblank(sys);
         if (!scripted.empty()) {
@@ -2375,20 +2381,11 @@ int main(int argc, char** argv) {
             for (const auto& [start, bit] : scripted)
                 if (f >= start && f < start + 8)
                     held |= bit;
-            pad_ptr->state.buttons = static_cast<std::uint16_t>(0xFFFFu & ~held);
+            raw_pad.buttons = static_cast<std::uint16_t>(0xFFFFu & ~held);
         }
-        auto& input = dream::host::host_controls();
         if (reconnect_ticks && --reconnect_ticks==0)
             maple.attach_expansion(0, 0, std::move(pending_card));
-        if (input.selecting_save && card_ptr && card_ptr->formatted()) {
-            const auto& pad_state = pad_ptr->state;
-            input.save_up = !(pad_state.buttons & dream::maple::kUp) || pad_state.joy_y < 60;
-            input.save_down = !(pad_state.buttons & dream::maple::kDown) || pad_state.joy_y > 196;
-            input.save_accept = !(pad_state.buttons & dream::maple::kA);
-            pad_ptr->state = dream::maple::ControllerState{};
-            if (input.confirm_save)
-                pad_ptr->state.buttons = static_cast<std::uint16_t>(0xffffu & ~dream::maple::kA);
-        }
+        update_player();
         maple.vblank();
     };
 #ifdef DREAM_WITH_RENDERER
@@ -2634,8 +2631,10 @@ int main(int argc, char** argv) {
                     throw StopRun{"the window was closed"};
                 // Scripted presses win while they are held, so --press still works with a window
                 // open.
-                if (scripted.empty() || pad_ptr->state.buttons == 0xFFFFu)
-                    live->read_controls(pad_ptr->state, 0);
+                if (scripted.empty() || raw_pad.buttons == 0xFFFFu) {
+                    live->read_controls(raw_pad, 0);
+                    update_player();
+                }
                 auto& input = dream::host::host_controls();
                 live->window.camera_input(input.look_x, input.look_y, input.center_camera);
                 input.keyboard_active = live->window.keyboard_active();

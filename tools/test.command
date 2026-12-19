@@ -4,7 +4,7 @@ cd "${0:A:h}/.."
 mkdir -p workspace/tests
 for src in base/tests/*.cpp; do
   out="workspace/tests/${src:t:r}"
-  c++ -std=c++20 -Itools/dreamcomp/engine/render/include "$src" -o "$out"
+  c++ -std=c++20 -Itools/dreamcomp/engine/render/include -Itools/dreamcomp/engine/runtime/include "$src" -o "$out"
   "$out"
 done
 python3 launcher/tests/fixture.py

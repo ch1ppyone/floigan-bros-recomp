@@ -13,6 +13,10 @@
 // report). All run on the guest thread; none may block.
 #pragma once
 
+#include "dream/runtime/maple/maple.h"
+
+#include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <functional>
@@ -93,7 +97,8 @@ struct HostControls {
     // Optional port-supplied title texture. Clear after the first match or timeout.
     std::uint32_t fast_boot_until_texture = 0;
     float look_x = 0, look_y = 0;
-    bool center_camera = false;
+    bool center_camera = false, turning_camera = false;
+    float movement_yaw = 0;
     bool graphics_held = false;
     bool smoothing_held = false;
     // A port can select the mounted save while its dedicated picker is visible.
@@ -103,6 +108,7 @@ struct HostControls {
     std::vector<std::string> save_names;
     std::function<bool(std::size_t)> mount_save;
     bool save_up = false, save_down = false, save_accept = false;
+
     bool keyboard_active = false;
     std::string face_keys[4];
     unsigned face_buttons[4] = {0, 1, 2, 3};
@@ -125,6 +131,28 @@ struct HostControls {
     // then calls reload_bindings so the game uses them at once.
     std::function<std::string()> bindings_path;
     std::function<void()> reload_bindings;
+
+    maple::ControllerState player_input(maple::ControllerState pad, bool card_ready) {
+        save_up = !(pad.buttons & maple::kUp) || pad.joy_y < 60;
+        save_down = !(pad.buttons & maple::kDown) || pad.joy_y > 196;
+        save_accept = !(pad.buttons & maple::kA);
+        turning_camera = pad.ltrigger || pad.rtrigger;
+        if (selecting_save && card_ready) {
+            pad = {};
+            if (confirm_save)
+                pad.buttons = static_cast<std::uint16_t>(0xffffu & ~maple::kA);
+        } else if (movement_yaw != 0 && (pad.joy_x != 128 || pad.joy_y != 128)) {
+            // The game still interprets movement relative to its original follow camera.
+            const float x = pad.joy_x - 128.f, y = pad.joy_y - 128.f;
+            const float c = std::cos(movement_yaw), s = std::sin(movement_yaw);
+            auto axis = [](float v) {
+                return static_cast<std::uint8_t>(std::clamp(std::round(v) + 128.f, 0.f, 255.f));
+            };
+            pad.joy_x = axis(c * x - s * y);
+            pad.joy_y = axis(s * x + c * y);
+        }
+        return pad;
+    }
 };
 
 inline HostControls& host_controls() {

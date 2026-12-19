@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 namespace {
 
@@ -56,15 +57,18 @@ struct Camera {
     floigan::collision::World world;
     bool enabled = false;
     float yaw = 0, pitch = 0;
+    std::optional<float> follow_yaw;
     unsigned gameplay = 0;
     std::uint32_t eye = 0, aim = 0;
     std::array<float, 3> saved_target{};
     std::array<float, 3> saved{};
 
     void tick() {
-        if (!enabled)
+        auto& input = dream::host::host_controls();
+        if (!enabled) {
+            input.movement_yaw = 0;
             return;
-        const auto& input = dream::host::host_controls();
+        }
         if (gameplay)
             --gameplay;
         if (!gameplay || input.center_camera) {
@@ -75,6 +79,8 @@ struct Camera {
             yaw = std::remainder(yaw + input.look_x * 0.045f, 6.2831853f);
             pitch = std::clamp(pitch + input.look_y * 0.025f, -0.5f, 0.85f);
         }
+        if (yaw == 0) follow_yaw.reset();
+        input.movement_yaw = yaw;
     }
 } camera;
 
@@ -187,7 +193,12 @@ DC_HOOK_ENTRY(floigan_view) {
     const float radius = std::hypot(x, y, z);
     if (!(radius > 1 && radius < 10000))
         return false;
-    const float yaw = std::atan2(z, x) + camera.yaw;
+    const float follow = std::atan2(z, x);
+    // Keep a steady heading as the follow camera catches up, but let L/R steer.
+    if (camera.yaw != 0 && camera.follow_yaw && !dream::host::host_controls().turning_camera)
+        camera.yaw = std::remainder(camera.yaw + (*camera.follow_yaw - follow), 6.2831853f);
+    camera.follow_yaw = follow;
+    const float yaw = follow + camera.yaw;
     const float pitch = std::clamp(std::asin(y / radius) + camera.pitch, -0.15f, 1.25f);
     using floigan::collision::Vec;
     const Vec pivot{target[0], target[1], target[2]};

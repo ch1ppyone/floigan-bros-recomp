@@ -3,7 +3,7 @@
   <p><img src="docs/images/logo.png" alt="Floigan Bros. Episode 1 Recompiled" width="520"></p>
   <p><strong>Floigan Bros. Episode 1 recompiled for macOS Apple Silicon, Windows x64, Android ARM64 and Linux x86-64.</strong></p>
   <p>
-    <a href="https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.0-238636?style=flat-square" alt="Release v1.2.0"></a>
+    <a href="https://github.com/ch1ppyone/floigan-bros-recomp/releases/latest"><img src="https://img.shields.io/badge/release-v1.2.1-238636?style=flat-square" alt="Release v1.2.1"></a>
     <a href="#supported-platforms"><img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Android%20%7C%20Linux-252529?style=flat-square" alt="macOS, Windows, Android and Linux"></a>
     <a href="#what-you-need"><img src="https://img.shields.io/badge/game_data-not_included-252529?style=flat-square" alt="Game data required"></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/build-from_source-252529?style=flat-square" alt="Build from source"></a>
@@ -131,7 +131,7 @@ Touch controls sit beside the 4:3 picture. Drag on the right to move the camera.
 
 **Upgrading from Test 5?** Android cannot install this release over the debug-signed APK. Uninstalling Test 5 deletes local saves. Back up your progress before removing it.
 
-The 1.2.0 APK is release-signed. The previous test build reached the junkyard in an Android 16 emulator. Physical devices remain untested. The source tree here covers the desktop builds.
+The 1.2.1 APK is release-signed. An in-place update from 1.2.0, loading a desktop save and saving again in the junkyard were tested on an Android 16 emulator. Physical devices remain untested. The source tree here covers the desktop builds.
 
 ## Linux
 
@@ -151,6 +151,8 @@ The launcher remembers your disc and save selection. Keep the image and its trac
 
 ### Saves and monthly content
 
+**Updating to 1.2.1?** Keep your existing save. If Save was greyed out, restart the game and confirm your file with **A** or **Z**. With the file picker off, the game selects the active card automatically.
+
 The launcher stores local data in `~/Library/Application Support/Floigan Bros/` on macOS, `%LOCALAPPDATA%\Floigan Bros` on Windows and `$XDG_DATA_HOME/Floigan Bros` on Linux (usually `~/.local/share/Floigan Bros`).
 It opens an existing save in place. Use **Back up now** before playing with an older save.
 
@@ -167,6 +169,8 @@ It opens an existing save in place. Use **Back up now** before playing with an o
 | Toggle model smoothing | **H** |
 | Toggle FPS counter | **F10** |
 | Open the game menu | **Esc** |
+
+While using free look, push the left stick forward to move into the scene. Press **R3** or **R** to return to the follow camera.
 
 **Controls** lets you assign primary and alternate bindings. Keyboard prompts follow your bindings.
 Switch to a controller to see Dreamcast, Xbox or PlayStation icons selected in **Extras**.
